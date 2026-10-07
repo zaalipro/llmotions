@@ -3,7 +3,7 @@ title: ncode config
 description: Read and change every setting from scripts, dotfiles and SSH (values, providers, search engines, MCP servers, keys) with the checks of the settings screen.
 ---
 
-`{{cmd}} config` does what the [settings screen](/docs/cli/settings/) does, from a shell: it goes through the same service and the same checks, so a value it accepts is one the screen would accept. `{{cmd}} config help` lists every command.
+`{{cmd}} config` does what the [settings screen](/docs/cli/settings/) does, from a shell: it goes through the same service and the same checks, so a value it accepts is one the screen would accept. `{{cmd}} config help` lists every command, and `{{cmd}} doctor` is short for `{{cmd}} config doctor`.
 
 ```sh
 {{cmd}} config list --modified
@@ -22,7 +22,7 @@ Every key is listed in the [settings reference](/docs/cli/settings-reference/).
 |---|---|
 | `list [SECTION] [--modified] [--json]` | the settings of every section, or one; `--modified` only those not at their default |
 | `get KEY [--json]` | one setting |
-| `keys [--json]` | every key binding |
+| `keys [--json]` | every setting key: its section, scope and type (not the keyboard bindings; those are in the [keyboard reference](/docs/cli/keys/)) |
 | `path` | where this terminal's settings file (`cli.json`), the log, and the project's config, memory and instruction files are |
 
 ## Changing
@@ -48,13 +48,13 @@ Providers, search engines and MCP servers are records with fields of their own. 
 {{cmd}} config records provider
 {{cmd}} config record get provider:Anthropic
 {{cmd}} config record set provider:Anthropic.base_url https://api.anthropic.com
-{{cmd}} config record add provider --preset anthropic [--name "Work Anthropic"]
+{{cmd}} config record add provider --preset anthropic [--name "Work Anthropic"] [--base-url URL] [--kind anthropic|openai]
 {{cmd}} config record add mcp_server docs --http https://mcp.example.com/mcp
 {{cmd}} config record add mcp_server files --stdio npx -y @modelcontextprotocol/server-filesystem .
 {{cmd}} config record delete provider:Anthropic --yes
 ```
 
-Provider presets are `anthropic`, `openai`, `openrouter`, `deepseek`, `ollama`, `lmstudio` and `other` (see [Providers and models](/docs/cli/providers/)).
+Provider presets are `anthropic`, `openai`, `openrouter`, `deepseek`, `ollama`, `lmstudio` and `other` (see [Providers and models](/docs/cli/providers/)). A preset matches by id or by display name, in any case and with or without spaces (`--preset "LM Studio"` works); an unknown one lists the valid ids. `--kind openai` stores the kind as OpenAI-compatible.
 
 ## Secrets
 
@@ -67,7 +67,7 @@ printf '%s' "$GITHUB_TOKEN" | {{cmd}} config secret mcp_server:github.env.GITHUB
 printf '%s' "$TOKEN" | {{cmd}} config secret mcp_server:docs.headers.Authorization --stdin
 ```
 
-Run in a terminal without a pipe, `secret … --stdin` asks you to paste the key and does not echo it. A provider key is tested against the endpoint before it is saved; `--no-test` skips the test.
+Run in a terminal without a pipe, `secret … --stdin` asks you to paste the key and does not echo it. A provider key is tested against the endpoint before it is saved; `--no-test` skips the test. A refused key says `the key was refused`; a failed connection says `could not reach <host> (<reason>); the key was not saved. Use --no-test to save it anyway.`, so a network problem is never reported as a bad key.
 
 ## Search engines
 
@@ -102,11 +102,13 @@ Engines are tried in this order; see [Web search](/docs/cli/search/).
 {{cmd}} config doctor
 ```
 
-checks the files and the environment {{product}} relies on (the same checks as Settings → Files & environment); `--json` for scripts.
+checks the files and the environment {{product}} relies on (the same checks as Settings → Files & environment); `--json` for scripts. Each problem has a hint of what to run (`run: {{cmd}} settings providers`), things that are optional, such as a search engine, are notes and not failures, and the exit code is `1` only for a blocking problem. It also checks whether the database is newer than this `{{cmd}}` and whether the desktop app is open. While a session holds the database, the checks that need it are skipped and the output says `database checks skipped: a session is open`.
 
 ## While a session is open
 
-While a `{{cmd}}` session is open, settings kept in the shared database can be changed only from that session: `config set` on one of them exits with code `3` and names the process that holds the database. This terminal's own settings (theme, panel, mouse and the other `terminal.*` keys, kept in `cli.json`) can always be set.
+While a `{{cmd}}` session is open, settings kept in the shared database can be read or changed only from that session: `config get` and `config list` on one of them exit with code `3` and `A session is using the database; this value cannot be read now. Close it and run this again.`, and `config set` exits with code `3` and names the process that holds the database. This terminal's own settings (theme, panel, mouse and the other `terminal.*` keys, kept in `cli.json`) can always be read and set.
+
+`config set project.trusted on --project DIR` for a folder {{product}} has not opened yet says `{{cmd}} has not opened <DIR> yet. Open it once ({{cmd}} <DIR>), then run this again.`
 
 While the desktop app is open, `{{cmd}} config` refuses with code `3` like every other `{{cmd}}` command; see [Works with the desktop app](/docs/cli/desktop/).
 

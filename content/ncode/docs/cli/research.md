@@ -10,7 +10,7 @@ Deep research answers one question from the web with its own team of agents and 
 ## Starting a research
 
 1. Open **Deep Research** from the [[Ctrl]]+[[P]] palette, or type `/deep_research` with no argument.
-2. Choose **New research**. Type the question (it is required) and pick a level: `low` (called **Fastest** in Settings and in the table above), `medium` (the default), `high` or `ultra`.
+2. Choose **New research**. Type the question (it is required) and pick a level: **Fastest** (about a minute; the stored value is `low`), **Standard** (`medium`, the default), **Deep** (`high`) or **Ultra**. The form and Settings use the same words.
 3. Choose **Start**, or **Cancel**.
 
 The library lists your researches. From it you can open one, and stop, retry or pin it.

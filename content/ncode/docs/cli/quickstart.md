@@ -7,7 +7,7 @@ This page takes you from a fresh install to a first finished task in a few minut
 
 ## Add a model provider
 
-{{product}} ships with no key of its own. Until you add a provider that can answer, a session does not start and says:
+{{product}} ships with no key of its own. Until you add a provider that can answer, a session cannot answer. Run `{{cmd}}` in a terminal and it opens Settings at **Providers** by itself, with the note `Add a model provider to start: pick a preset, paste its key.` In a script (`-p`, `--plain`, or no terminal) it stops instead with exit code `3` and says:
 
 ```term
 No model provider is set up yet.
@@ -41,7 +41,7 @@ printf '%s' "$ANTHROPIC_API_KEY" | {{cmd}} config secret provider:Anthropic --st
 
 ### From the environment (first run only) {#from-the-environment}
 
-If the database has no usable provider yet, the first launch can create one from environment variables and says that it did. Two of them are required, the model and the endpoint; the kind defaults to `openai`, and the key may be empty for a local server.
+If the database has no usable provider yet, the first launch can create one from environment variables and says that it did. The model is always required. The endpoint is required too, unless you export `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, which default it to `https://api.anthropic.com` (kind Anthropic) or `https://api.openai.com/v1`. Otherwise the kind defaults to `openai`, and the key may be empty for a local server.
 
 ```sh
 {{env_prefix}}PROVIDER=anthropic \
@@ -54,9 +54,10 @@ If the database has no usable provider yet, the first launch can create one from
 - `{{env_prefix}}PROVIDER` is `anthropic` or `openai` (the default, for any OpenAI-compatible endpoint).
 - OpenAI-compatible URLs end in `/v1` (`https://api.openai.com/v1`); Anthropic URLs do not.
 - A local server may use an empty key: `{{env_prefix}}API_KEY=`.
-- Setting only a key does nothing: without a model and an endpoint no provider is created.
+- A key alone is not enough: without a model, the launch stops with `{{env_prefix}}MODEL is missing.`; without an endpoint (and without one of the two keys above) it stops with `{{env_prefix}}BASE_URL is missing (OpenAI-compatible URLs end in /v1).` Both say to set the variable or run `{{cmd}} settings providers`.
+- The new provider is named after the preset whose URL it matches (for example `Anthropic`), or after the host.
 
-Instead of exporting them, you can put the same lines in `~/.secrets` (one `NAME=value` per line): `{{cmd}}` reads that file when no key is exported. After the first run these variables are ignored: the providers in Settings decide. The older `{{old_env_prefix}}…` names are still read. See [Environment variables](/docs/cli/env/#where-they-are-loaded-from).
+Instead of exporting them, you can put the same lines in `~/.secrets` (one `NAME=value` per line): `{{cmd}}` reads that file for every variable you have not exported yourself. After the first run these variables are ignored: the providers in Settings decide. The older `{{old_env_prefix}}…` names are still read. See [Environment variables](/docs/cli/env/#where-they-are-loaded-from).
 
 ## Open a project
 
@@ -71,7 +72,7 @@ cd ~/dev/app
 
 ## Trust the project
 
-A project you open for the first time is **read-only**: agents can read and search, but not write files or run commands, and the project's `AGENTS.md` is not read. The mode is always on the status line.
+A project you open for the first time is **read-only**: agents can read and search, and every file write and command **asks you first** on an approval card; the project's `AGENTS.md` is not read. The mode is always on the status line.
 
 When you trust the code in the folder, type:
 
@@ -79,7 +80,7 @@ When you trust the code in the folder, type:
 /trust
 ```
 
-The project moves to **auto**, and the chat says `Approvals: read-only → auto`. In auto, file edits and safe commands such as `ls` or `git status` run by themselves; other commands ask you first. [Approvals and trust](/docs/cli/approvals/) explains the modes.
+The project moves to **auto**, and the chat says `Approvals: read-only → auto`. In auto, file edits and safe commands such as `ls` or `git status` run by themselves; other commands ask you first. [[Shift]]+[[Tab]] in the composer cycles Ask (read-only), Auto and Plan later. [Approvals and trust](/docs/cli/approvals/) explains the modes.
 
 ## Ask something
 
@@ -104,13 +105,13 @@ When the assistant wants to run a command that auto mode does not allow on its o
 | `D` | deny it and stop the run |
 | `n` | leave it and go to the next thing waiting |
 
-The letters answer only while your draft is empty, so a sentence you are typing never answers a card by accident.
+The letters answer only while your draft is empty, so a sentence you are typing never answers a card by accident. In a read-only project the card is titled `Ask · <tool>` and offers only `y`, `d` and `D`.
 
 ![ncode terminal session for ailogic with an approval card above the empty composer, a focused test command wrapped over three lines, and y, Y, A, d, D and n keyboard actions.](/assets/shots/cli/quickstart-approval.webp)
 
 ## Quit and come back
 
-Press [[Ctrl]]+[[C]] twice within a second and a half. If runs are still working, `{{cmd}}` asks first. After the full screen closes, a short summary lists the runs it stopped and how to reopen the conversation:
+Press [[Ctrl]]+[[C]] twice within a second and a half. If runs are still working, `{{cmd}}` asks first. After the full screen closes, the last few turns stay in your terminal's scrollback, followed by a short summary: the runs it stopped, a `Spent` line with tokens, cost and time, and how to reopen the conversation:
 
 ```sh
 {{cmd}} --resume <conversation-id>

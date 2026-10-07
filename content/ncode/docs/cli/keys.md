@@ -15,7 +15,10 @@ The session is keyboard-first and built around the composer. A few rules explain
 - Nothing essential needs [[Alt]], because Alt is unreliable in some macOS terminals (Ghostty in particular). [[Alt]]+[[Enter]] (queue), for example, is also [[Tab]] while a turn runs.
 - [[Ctrl]]+[[K]] is never bound, because window managers use it.
 - [[Ctrl]]+[[Shift]]+[[Z]] (redo) needs a terminal that reports Ctrl with Shift.
-- Any action can be rebound in Settings → Keys & input, or listed from a shell with `{{cmd}} config keys`.
+- Any action can be rebound in Settings → Keys & input. `{{cmd}} config keys` lists every *setting* key (section, scope and type), not the key bindings; this page is the list of bindings.
+- On macOS, [[Option]]+[[←]] / [[→]] move by word in the composer (also [[Ctrl]]+[[←]] / [[→]] and [[Alt]]+[[B]] / [[F]]). [[Shift]]+[[Enter]] inserts a new line in terminals with the kitty keyboard protocol.
+- [[Shift]]+[[Tab]] in the composer cycles Ask, Auto and Plan. [[Ctrl]]+[[V]] pastes an image from the clipboard. [[Ctrl]]+[[L]] redraws the screen. [[Esc]] twice quickly opens the rewind list.
+- [[Ctrl]]+[[R]] in the composer searches your earlier prompts; everywhere else, and in the palette, it is **Switch run**, and [[Ctrl]]+[[G]] opens Runs from the composer.
 
 ## Vim keys
 
@@ -25,4 +28,4 @@ Set `{{env_prefix}}KEYMAP=vim` before starting, pick **Vim mode** in the [[Ctrl]
 
 {{> import/keybindings}}
 
-<!-- source: C:docs/keybindings.md:1-13, C:AGENTS.md:165-177, C:README.md:70-93, C:docs/settings.md:146-155, C:apps/swarm_code_cli/lib/swarm_code_cli/release/config_command.ex:50 -->
+<!-- source: C:docs/superpowers/plans/2026-10-07-cli-0.2.0/00_contract.md:D1,D6,D9,D10,D11,D19, C:docs/keybindings.md:1-13, C:AGENTS.md:165-177, C:README.md:70-93, C:docs/settings.md:146-155, C:apps/swarm_code_cli/lib/swarm_code_cli/release/config_command.ex:50 -->

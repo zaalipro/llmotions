@@ -43,7 +43,11 @@ You can also start one from the library: `/workflows`, or **Workflows** in the [
 - `/create-workflow <what it should do>` writes a new workflow with the assistant.
 - A message that talks about a *workflow* is sent as `/create-workflow` by itself; [[Ctrl]]+[[S]] sends it as a plain message instead (see [Composer](/docs/cli/composer/#messages-that-name-a-workflow)).
 - In **Workflow** mode, your next message authors and launches a workflow.
-- In **Ultra** mode (`/ultra`), the assistant turns big tasks into workflows on its own.
+- In **Ultra** mode (`/ultra`), the assistant turns big tasks into workflows on its own. The status chip says `Ultra · workflows`; the ncode app uses Ultra for missions, which the terminal does not run yet.
+
+## Approvals in a workflow
+
+A workflow run follows the project's [approval mode](/docs/cli/approvals/) like any other run. In a Read-only project each write and command inside a workflow waits on an approval card, and a card nobody answers times out after 10 minutes, so answer them from the run's tab or the agent overlay, or switch the project to Auto first.
 
 ## Where workflows live
 
