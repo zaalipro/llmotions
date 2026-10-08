@@ -11,7 +11,7 @@ The approval control in the composer shows the current project's mode. Click it 
 
 | Mode | In the menu |
 |---|---|
-| Read-only | agents can only read and search |
+| Read-only | asks before every write and command |
 | Auto | write & run safe commands |
 | Full access | everything, no prompts |
 
@@ -21,7 +21,7 @@ Even in Full access, a command {{product}} classifies as dangerous still asks. T
 
 ## Trusting a new project
 
-When you add a folder, a banner above the composer says the project is read-only until you trust it. Click **Trust and allow edits** to trust it and switch it to Auto. Until then, agents can read and search but not write or run anything, and the project's `AGENTS.md` and hooks are ignored.
+When you add a folder, a banner above the composer says the project is read-only until you trust it. Click **Trust and allow edits** to trust it and switch it to Auto. Until then, agents can read and search, every write and command asks first, and the project's `AGENTS.md` and hooks are ignored.
 
 Only trust folders you know: a repository you just downloaded can contain instructions and hooks written by someone else.
 

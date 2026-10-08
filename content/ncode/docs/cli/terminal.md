@@ -85,7 +85,7 @@ In Settings → Layout & transcript:
 | Diff lines shown | 12 |
 | AI status lines | on |
 | Notices stay for | 6 s |
-| Status line items | mode, approval, model, effort, context, cost, waiting (`terminal.status_items`; `branch` adds the git branch and the number of changed files) |
+| Status line items | mode, approval, model, effort, context, cost, waiting, vitals (`terminal.status_items`; `branch` adds the git branch and the number of changed files; `vitals` is the busiest model's tokens per second and the memory, shown while the side panel is not showing them) |
 | Last turns printed on exit | 3 (`terminal.exit_transcript`, 0 to 20; 0 prints none) |
 
 The editor [[Ctrl]]+[[X]] opens is `$VISUAL`, then `$EDITOR`, then `vi`; **Editor for Ctrl-X** in Settings → Keys & input overrides it.
@@ -96,4 +96,4 @@ The editor [[Ctrl]]+[[X]] opens is `$VISUAL`, then `$EDITOR`, then `vi`; **Edito
 - In Terminal.app, select text with [[Option]]-drag while `/mouse on` is set.
 - [[Ctrl]]+[[Shift]]+[[Z]] (redo) needs a terminal that reports Ctrl with Shift.
 
-<!-- source: C:AGENTS.md:165-168, C:AGENTS.md:186-188, C:AGENTS.md:193-202, C:README.md:90-92, C:README.md:115-118, C:README.md:197-200, C:README.md:332-333, C:docs/settings.md:123-155, C:docs/keybindings.md:9-13,77 -->
+<!-- source: C:AGENTS.md:165-168, C:AGENTS.md:186-188, C:AGENTS.md:193-202, C:README.md:90-92, C:README.md:115-118, C:README.md:197-200, C:README.md:332-333, C:docs/settings.md:123-155, C:docs/keybindings.md:9-13,77, C:apps/swarm_code_core/lib/swarm_code/settings/registry/terminal.ex:287-310 -->

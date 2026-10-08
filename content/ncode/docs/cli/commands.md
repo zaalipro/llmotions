@@ -54,9 +54,12 @@ See [Modes and run types](/docs/cli/modes/) and [Workflows](/docs/cli/workflows/
 | Command | What it does |
 |---|---|
 | `/model [model]` | switch this conversation's chat model; alone, a picker |
-| `/swarm_model [model]` | switch the model the workers use (**Worker model**) |
+| `/worker_model [model]` | switch the model the workers use (**Worker model**); alone, a picker |
 | `/effort [level]` | reasoning effort of the chat model; alone, a picker of the levels the model offers |
-| `/swarm_effort [level]` | reasoning effort of the worker model; alone, a picker |
+| `/worker_effort [level]` | reasoning effort of the worker model (**Worker effort**); alone, a picker |
+| `/profile [name]` | apply a profile of the [project file](/docs/cli/project/) (its models and efforts) to this conversation; alone, list the profiles |
+
+The worker commands were called `/swarm_model` and `/swarm_effort` before 0.2.1. The old names still work, but they are no longer listed.
 
 ## Approvals
 
@@ -78,7 +81,25 @@ See [Modes and run types](/docs/cli/modes/) and [Workflows](/docs/cli/workflows/
 | `/help` | the commands and the keys |
 | `/quit` (also `/exit`) | leave; running work of this session stops |
 
-`/panel`, `/diff`, `/theme` and `/mouse` are remembered for the next session. A slash command that is local to the terminal (`/queue`, `/rewind`, `/undo`, bare `/effort` and `/swarm_effort`, `/delete`) is answered by the screen itself; in [plain mode](/docs/cli/plain/), bare `/effort` and `/swarm_effort` report the level and the choices as text instead. To see which files this conversation changed, open **Changes** from the [[Ctrl]]+[[P]] palette (see [Rewind and changes](/docs/cli/rewind/)).
+`/panel`, `/diff`, `/theme` and `/mouse` are remembered for the next session. A slash command that is local to the terminal (`/queue`, `/rewind`, `/undo`, bare `/effort` and `/worker_effort`, `/delete`) is answered by the screen itself; in [plain mode](/docs/cli/plain/), bare `/effort` and `/worker_effort` report the level and the choices as text instead. To see which files this conversation changed, open **Changes** from the [[Ctrl]]+[[P]] palette (see [Rewind and changes](/docs/cli/rewind/)).
+
+## Choices for an argument
+
+After a command that takes one of a fixed set of values, type a space and the choices open under the composer, filtered by what you have typed after the command:
+
+| Type | The list shows |
+|---|---|
+| `/panel ` | `auto`, `full`, `compact`, `hidden`, `summaries on`, `summaries off` |
+| `/effort `, `/worker_effort ` | the levels the model offers |
+| `/approval ` | `read-only`, `auto`, `full` |
+| `/theme ` | `dark`, `light` and every palette |
+| `/diff `, `/mouse `, `/ultra ` | `on`, `off` |
+| `/model `, `/worker_model ` | the models of your providers |
+| `/resume ` | your saved conversations |
+
+The value that is in force is marked. [[Up]] and [[Down]] move through the list, [[Tab]] completes the highlighted choice, and [[Enter]] completes it and runs the command; when the draft already says exactly one choice, [[Enter]] just sends it. [[Esc]] closes the list and nothing else, and the list stays closed until you leave that command's argument. `/effort` with no space after it still opens the picker. A command that takes free text (`/goal`, `/search`, `/rename` and so on) has no list.
+
+The command word in the composer is coloured too: a command {{product}} knows is drawn bold in the accent colour, an unknown `/word` is muted. Your own commands and workflows are known to the session, not to the composer, so they read as unknown there; they still run.
 
 ## Your own commands
 
@@ -86,4 +107,4 @@ Custom commands and saved workflows appear in the same `/` list. A Markdown file
 
 > **Note** On the desktop app `/resume` resumes the last stopped run; in the terminal that is `/resume-run`, and `/resume` opens a conversation.
 
-<!-- source: C:apps/swarm_code_core/lib/swarm_code/commands.ex:13-56, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap.ex:165-201, C:README.md:77, C:README.md:111-118, C:README.md:210-219, C:README.md:223-227, C:apps/swarm_code_core/lib/swarm_code/commands.ex:292-296,478-486, D:lib/swarm_code_web/components/chat.ex:66,130-131 -->
+<!-- source: C:apps/swarm_code_core/lib/swarm_code/commands.ex:13-56, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap.ex:165-201, C:README.md:77, C:README.md:111-118, C:README.md:210-219, C:README.md:223-227, C:apps/swarm_code_core/lib/swarm_code/commands.ex:292-296,478-486, D:lib/swarm_code_web/components/chat.ex:66,130-131, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/slash_args.ex, C:apps/swarm_code_core/lib/swarm_code/commands.ex (worker_effort, worker_model, profile), C:docs/superpowers/plans/2026-10-08-cli-0.2.1/notes/B.md -->

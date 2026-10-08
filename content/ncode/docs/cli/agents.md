@@ -24,6 +24,28 @@ Workflow and consensus runs also draw their own sections in the panel: the phase
 
 ![The same five-agent swarm with the compact side panel: the pending verification command above compact rows for Verify changes, Ticket flow, Regression audit, Docs polish and the Lead, with $0.05 spent and the Panel compact confirmation in the status line.](/assets/shots/cli/panel-compact.webp)
 
+## Speed and memory
+
+The first block of the full and compact panel is not about agents. It shows how fast the models of this conversation write and how much memory {{product}} takes:
+
+```text
+speed                                            tok/s
+● main       claude-sonnet-5        ▄▅▆▇▇▇▆▇███▇   142
+○ worker     gpt-5-mini               ▁▂▂▂▃▂▂▃▃▃    38
+○ validator  claude-opus-5                              −
+  RAM        ▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  312 MB
+             app 271 MB · tools 41 MB         of 16 GB
+```
+
+- **One row per model.** The dot is filled while that model is streaming and hollow while it is idle. A wide panel names the slot (`main`, `worker`, `validator`; a model the conversation used outside those reads `other`). The name is cut in the middle with `…` when it is long, so two similar names stay apart.
+- **The speed.** The number on the right is the latest output tokens per second: an estimate while the call streams, the exact figure when it ends, and `−` before the first measurement. The small line before it holds the last 12 measurements, newest at the right, all rows on one scale so their heights compare. Only a streaming model is bright; idle rows are dimmed.
+- **Which models.** A plain chat lists the main model. A consensus or swarm run adds the worker. Ultra lists main, worker and validator. A model that fills two slots is one row (`main+worker`). At most four rows are shown, then `+N more`.
+- **RAM.** The number is what {{product}} takes on your Mac: the session itself (`app`) plus the processes it started (`tools`, such as the terminal renderer and the commands agents run). The gauge is drawn against your Mac's memory (`of 16 GB`), or against a soft scale when the size is unknown, and it turns to the warning colour at half of the memory and the error colour at 80 %.
+
+It updates at most once a second while a model streams and every few seconds when nothing does, and nothing is measured when no screen is watching, as in `{{cmd}} -p`. A pane too short to keep 12 rows for the run under the table gets one row instead (`● 142 tok/s · claude-sonnet-5  RAM 312 MB`), and a pane under 10 rows gets none.
+
+When the panel is hidden, or is only a one-line strip (under 120 columns, or `auto` with nothing to show), the busiest model's speed and the memory move to the strip's right side or to the status line: `142 tok/s · RAM 312 MB`. That is the `vitals` item of the status line; leave it out of **Status line items** in Settings → Layout & transcript to hide it.
+
 ## Reading an agent row
 
 Rows are sorted by attention. Each row has:
@@ -86,4 +108,4 @@ A conversation can have several runs at once: a chat turn, a swarm, a workflow, 
 
 How many agents may run at once, how deep they may start sub-agents, how many turns each may take and how long a worker may run are settings in **Agents & limits** (by default: 4 at once, depth 2, 60 turns, 30 minutes). Sub-agents work in isolated copies of the project by default, and their changes are merged back when the lead integrates them.
 
-<!-- source: C:README.md:89-101, C:AGENTS.md:217-227, C:docs/keybindings.md:31-38, C:docs/keybindings.md:660-661,706, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap/bindings.ex:225-233,55-56, C:docs/settings.md:88-98,142,154, C:apps/swarm_code_core/lib/swarm_code/commands.ex:14 -->
+<!-- source: C:README.md:89-101, C:AGENTS.md:217-227, C:docs/keybindings.md:31-38, C:docs/keybindings.md:660-661,706, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap/bindings.ex:225-233,55-56, C:docs/settings.md:88-98,142,154, C:apps/swarm_code_core/lib/swarm_code/commands.ex:14, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/projector/vitals.ex:1-60,186-230, C:apps/swarm_code_daemon/lib/swarm_code/daemon/service/vitals.ex -->

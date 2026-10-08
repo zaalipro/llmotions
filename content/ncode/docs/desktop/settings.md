@@ -25,7 +25,7 @@ Your model endpoints: add, edit, delete, **Fetch models**, and the effort levels
 
 ## Pricing
 
-A price per million tokens for each model (input, output, cache read, cache write) and its context window, so runs show their cost.
+A price per million tokens for each model (input, output, cache read, cache write) and its context window (1,000,000 tokens when you leave it empty), so runs show their cost.
 
 ## MCP servers
 

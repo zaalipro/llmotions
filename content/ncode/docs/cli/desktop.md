@@ -43,7 +43,7 @@ Neither message changes anything in the database.
 | Scheduled tasks | fire on their schedule | can be created, edited and run now; never fire (the library says so) |
 | Storage retention | applied once a day | the settings are shared; not applied |
 | `/resume` | resumes the last stopped run | opens a conversation (the run is `/resume-run`) |
-| Model and approvals | controls in the composer | `/model`, `/swarm_model`, `/approval`, `/trust` |
+| Model and approvals | controls in the composer | `/model`, `/worker_model`, `/approval`, `/trust` |
 | Answering approvals | buttons | the keys `y Y A d D n`; Read-only asks in both, with approve, deny and deny and stop |
 | Rewind a turn | edit and resend, which restores no files | `/rewind` and `/undo` put back the conversation, the files, or both |
 | Provider presets | enter the details yourself | presets for Anthropic, OpenAI, OpenRouter, DeepSeek, Ollama, LM Studio and any OpenAI-compatible endpoint |

@@ -27,7 +27,7 @@
 <p>Agents in ncode can write files and run commands on your Mac. Two things keep you in control: the project's <strong>approval mode</strong>, and <strong>approval cards</strong> that ask you before a step the mode does not allow on its own.</p>
 <h2 id="choosing-the-mode">Choosing the mode<a class="hash" href="#choosing-the-mode" aria-label="Link to Choosing the mode">#</a></h2>
 <p>The approval control in the composer shows the current project's mode. Click it to switch:</p>
-<div class="tbl" role="region" tabindex="0" aria-label="Table: Mode, In the menu"><table><thead><tr><th>Mode</th><th>In the menu</th></tr></thead><tbody><tr><td>Read-only</td><td>agents can only read and search</td></tr><tr><td>Auto</td><td>write &amp; run safe commands</td></tr><tr><td>Full access</td><td>everything, no prompts</td></tr></tbody></table></div>
+<div class="tbl" role="region" tabindex="0" aria-label="Table: Mode, In the menu"><table><thead><tr><th>Mode</th><th>In the menu</th></tr></thead><tbody><tr><td>Read-only</td><td>asks before every write and command</td></tr><tr><td>Auto</td><td>write &amp; run safe commands</td></tr><tr><td>Full access</td><td>everything, no prompts</td></tr></tbody></table></div>
 <p>Even in Full access, a command ncode classifies as dangerous still asks. The mode belongs to the project, so every conversation in it follows the same mode.</p>
 <h3 id="approval-modes">Approval modes<a class="hash" href="#approval-modes" aria-label="Link to Approval modes">#</a></h3>
 <p>Every project has one approval mode. It decides what an agent may do without asking you first.</p>
@@ -42,7 +42,7 @@
 <h3 id="remembered-commands">Remembered commands<a class="hash" href="#remembered-commands" aria-label="Link to Remembered commands">#</a></h3>
 <p>When you allow a command family "always", ncode stores that prefix with the project, so the next matching command in any conversation of that project runs without asking in Auto and Full access. Dangerous commands are never remembered, and a conversation without a project remembers nothing. In Read-only nothing is remembered and every command still asks. You can review and forget remembered prefixes later.</p>
 <h2 id="trusting-a-new-project">Trusting a new project<a class="hash" href="#trusting-a-new-project" aria-label="Link to Trusting a new project">#</a></h2>
-<p>When you add a folder, a banner above the composer says the project is read-only until you trust it. Click <strong>Trust and allow edits</strong> to trust it and switch it to Auto. Until then, agents can read and search but not write or run anything, and the project's <code>AGENTS.md</code> and hooks are ignored.</p>
+<p>When you add a folder, a banner above the composer says the project is read-only until you trust it. Click <strong>Trust and allow edits</strong> to trust it and switch it to Auto. Until then, agents can read and search, every write and command asks first, and the project's <code>AGENTS.md</code> and hooks are ignored.</p>
 <p>Only trust folders you know: a repository you just downloaded can contain instructions and hooks written by someone else.</p>
 <h2 id="answering-an-approval-card">Answering an approval card<a class="hash" href="#answering-an-approval-card" aria-label="Link to Answering an approval card">#</a></h2>
 <p>When a step needs your approval, a card appears in the transcript and on the agent in the agents pane, with the exact command or change:</p>
