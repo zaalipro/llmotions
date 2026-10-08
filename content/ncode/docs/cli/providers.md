@@ -31,7 +31,7 @@ printf '%s' "$OPENROUTER_API_KEY" | {{cmd}} config secret provider:OpenRouter --
 {{cmd}} config set models.chat OpenRouter/<model-id>
 ```
 
-The record takes the preset's name (`Anthropic`, `OpenRouter`, …) unless you give `--name`. See [`{{cmd}} config`](/docs/cli/config/#records).
+The record takes the preset's name (`Anthropic`, `OpenRouter`, …) unless you give `--name`. The preset can be named by id or by display name, in any case; `--base-url` and `--kind anthropic|openai` override what the preset fills in. See [`{{cmd}} config`](/docs/cli/config/#records).
 
 ![OpenRouter provider settings with a masked API key, model settings and the fetched model list.](/assets/shots/cli/settings-providers.webp)
 
@@ -40,12 +40,13 @@ The record takes the preset's name (`Anthropic`, `OpenRouter`, …) unless you g
 | Where | Setting or command | Scope |
 |---|---|---|
 | Default chat model | **Chat model** (`models.chat`) in Models & effort | every new conversation |
-| Default sub-agent model | **Sub-agent model** (`models.sub_agent`) | agents started from now on |
+| Default worker model | **Worker model** (`models.sub_agent`) | agents started from now on |
+| Validator model | **Validator model** (`models.validator`); the setting reads "the main model" until you choose | checking a mission's work in the ncode app; the CLI's Ultra runs workflows and does not use it |
 | Other roles | `models.scheduled`, `models.workflow`, `models.implementer` | their runs |
 | This conversation | `/model`, `/swarm_model` | this conversation, saved |
 | This session only | `{{cmd}} --model <model>` or `--model provider/model` | until you quit or use `/model`; nothing is saved |
 
-Until you choose, the chat and sub-agent models are those of the first provider with a key. Effort works the same way: **Default effort** and **Sub-agent effort** in Settings, `/effort` and `/swarm_effort` in a conversation (see [Modes and run types](/docs/cli/modes/#model-and-effort)).
+Until you choose, the chat and worker models are those of the first provider with a key. Effort works the same way: **Default effort**, **Worker effort** and **Validator effort** in Settings, `/effort` and `/swarm_effort` in a conversation (see [Modes and run types](/docs/cli/modes/#model-and-effort)).
 
 ## Cost and budget
 
@@ -56,6 +57,6 @@ Until you choose, the chat and sub-agent models are those of the first provider 
 
 ## Setting a provider from the environment
 
-On a Mac where the database has no usable provider yet, the first launch can create one from `{{env_prefix}}PROVIDER`, `{{env_prefix}}MODEL`, `{{env_prefix}}BASE_URL` and `{{env_prefix}}API_KEY`. After that, environment variables never add providers or change a conversation's model. See the [Quickstart](/docs/cli/quickstart/#from-the-environment).
+On a Mac where the database has no usable provider yet, the first launch can create one from `{{env_prefix}}PROVIDER`, `{{env_prefix}}MODEL`, `{{env_prefix}}BASE_URL` and `{{env_prefix}}API_KEY` (the model is required; `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` alone also default the endpoint). The provider is named after the matching preset, or after the host, and Settings says that the model came from `env {{env_prefix}}MODEL · first run`. After that, environment variables never add providers or change a conversation's model. See the [Quickstart](/docs/cli/quickstart/#from-the-environment).
 
 <!-- source: C:apps/swarm_code_core/lib/swarm_code/settings/registry/actions.ex:8-80, C:apps/swarm_code_daemon/lib/swarm_code/daemon/service/settings/providers.ex:1062-1089, C:apps/swarm_code_daemon/lib/swarm_code/daemon/service/session_configuration.ex:107-121, C:README.md:13-18, C:README.md:155-158, C:README.md:223-224, C:README.md:240-241, C:README.md:255-258, C:README.md:264-272, C:docs/settings.md:15-37,171-175, C:apps/swarm_code_core/lib/swarm_code/commands.ex:19-23,44, C:AGENTS.md:45-51 -->

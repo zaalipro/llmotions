@@ -12,15 +12,15 @@ A conversation has a **mode** that shapes what your next message does, and each 
 | Build | the default: the assistant reads, writes and runs commands to do the task |
 | Plan | the assistant uses read-only tools and answers with a step-by-step plan |
 | Goal | the message sets a goal the conversation pursues |
-| Ultra | big tasks become workflows the assistant writes and runs |
+| Ultra | big tasks run as workflows the assistant writes and runs (missions are in the ncode app) |
 | Workflow | the message authors and launches a workflow |
 | Consensus | a second model judges the plan before anything changes |
 
-`/plan` and `/ultra` turn their mode on and off, and `/consensus` alone switches to Consensus. **Mode** in Settings → Models & effort sets Build, Plan, Consensus, Ultra or Workflow (shown as "Writing a workflow") for this conversation. Goal has no switch in the terminal: `/goal <text>` sets a goal and starts on it at once.
+`/plan` and `/ultra` turn their mode on and off, and `/consensus` alone switches to Consensus. [[Shift]]+[[Tab]] in the composer cycles Ask (Read-only), Auto and Plan; see [Approvals and trust](/docs/cli/approvals/#shift-tab-cycles-the-modes). **Mode** in Settings → Models & effort sets Build, Plan, Consensus, Ultra or Workflow (shown as "Writing a workflow") for this conversation. Goal has no switch in the terminal: `/goal <text>` sets a goal and starts on it at once.
 
 ## Plan
 
-`/plan` turns plan mode on or off. `/plan <task>` plans that task right now, as a read-only run beside whatever else is running, without changing the mode.
+`/plan` turns plan mode on or off. `/plan <task>` plans that task right now, as a read-only run beside whatever else is running, without changing the mode. [[Shift]]+[[Tab]] reaches Plan from Auto and leaves it for Ask.
 
 ## Goal
 
@@ -28,7 +28,7 @@ A conversation has a **mode** that shapes what your next message does, and each 
 
 ## Ultra and Workflow
 
-`/ultra` turns Ultra on or off: the assistant handles big tasks by writing and running [workflows](/docs/cli/workflows/). `/create-workflow <what it should do>` writes one with you, once.
+`/ultra` turns Ultra on or off. In the terminal the assistant handles big tasks by writing and running [workflows](/docs/cli/workflows/), and the status chip says `Ultra · workflows`. **Missions** (an orchestrator that plans a validation contract and runs isolated workers and validators) are a feature of the ncode app; the terminal does not start them yet. `/create-workflow <what it should do>` writes one with you, once.
 
 ## Consensus
 
@@ -38,7 +38,7 @@ A conversation has a **mode** that shapes what your next message does, and each 
 |---|---|
 | Consensus checks | 7 of the 12 checks are on; tick them on or off in Settings |
 | Consensus rounds | 2 |
-| Judge model | the sub-agent model |
+| Judge model | the worker model |
 | Implementer model | the planner implements |
 
 ![ncode consensus transcript containing a minimal release-check plan and an approved Judge round 1, with passing checks and the judge summary in the side panel.](/assets/shots/cli/consensus-verdict.webp)
@@ -61,10 +61,11 @@ A conversation has a **mode** that shapes what your next message does, and each 
 |---|---|
 | `/model` | this conversation's chat model; alone, it opens a picker with the model in use first |
 | `/model <model>` | set it directly |
-| `/swarm_model …` | the model the conversation's sub-agents use |
+| `/swarm_model …` | the model the conversation's workers use (**Worker model**) |
+| `/effort` | alone, opens a picker of the levels the chat model offers, with the current one ticked |
 | `/effort <level>` | how hard the chat model thinks: `low`, `medium`, `high`, `max`; `none`, `minimal` and `xhigh` where the model offers them |
-| `/swarm_effort <level>` | the same for the sub-agents |
+| `/swarm_effort [level]` | the same for the workers (**Worker effort**) |
 
-`/model` also accepts `<provider_id>|<model>` to name the provider as well. `/effort` accepts only the levels the conversation's model offers. To try another model for one session without changing the conversation, start `{{cmd}} --model <model>` (or `--model provider/model`); nothing is written, and an explicit `/model` ends it. [Providers and models](/docs/cli/providers/) covers the defaults per role.
+`/model` also accepts `<provider_id>|<model>` to name the provider as well. The `/effort` picker lists only the levels the conversation's model offers, so a level the model does not take is never shown, and the status line's model chip ends with the effort (`claude-sonnet-5 · medium`). In `--plain` mode a bare `/effort` reports the level and the choices instead of opening a picker. The **Validator model** and **Validator effort** settings choose the model that checks a mission's work in the ncode app; the terminal's Ultra does not use them. To try another model for one session without changing the conversation, start `{{cmd}} --model <model>` (or `--model provider/model`); nothing is written, and an explicit `/model` ends it. [Providers and models](/docs/cli/providers/) covers the defaults per role.
 
 <!-- source: C:apps/swarm_code_core/lib/swarm_code/commands.ex:4-34, C:apps/swarm_code_core/lib/swarm_code/commands.ex:68-78,200-224,245-296, C:apps/swarm_code_core/lib/swarm_code/settings/registry/session.ex:9-22,91-105,130-142, C:apps/swarm_code_daemon/lib/swarm_code/daemon/service/command_dispatcher.ex:143-165, C:README.md:155-158, C:README.md:223-228, C:AGENTS.md:45-51, C:AGENTS.md:241-245, C:docs/settings.md:15-37, C:docs/research/2026-09-23-pass70-outcome.md:31-32 -->

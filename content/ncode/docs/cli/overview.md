@@ -27,7 +27,8 @@ Two more entry points change settings: `{{cmd}} settings` opens the settings scr
 - **Run many agents.** `/swarm <task>` starts a team of agents; the side panel shows each one, and you can open any agent and steer it alone.
 - **Plan first.** Plan mode and `/plan <task>` produce a read-only plan; Consensus mode has a second model judge the plan before anything changes.
 - **Automate.** Workflows are small programs that run agents in phases; deep research answers a question from the web with its own team.
-- **Undo.** Every file an agent changes is snapshotted first, so `/rewind` restores the files of an earlier turn.
+- **Undo.** Every file an agent changes is snapshotted first, so `/rewind` can put back the files, the conversation or both from before an earlier turn, and you can edit that prompt and send it again.
+- **Run a command yourself.** `!git status` in the composer runs a shell command and shows it to the assistant on its next turn.
 
 ## How it relates to the desktop app
 

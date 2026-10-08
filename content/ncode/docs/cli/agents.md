@@ -7,17 +7,18 @@ A big task is split across agents: the assistant or a swarm's lead starts worker
 
 ## The side panel
 
-[[Ctrl]]+[[B]] cycles the panel through three sizes:
+[[Ctrl]]+[[B]] cycles the panel through four sizes, auto → full → compact → hidden:
 
 | Size | What you see |
 |---|---|
+| auto | the default: no panel while a plain chat is the only thing running; the panel as `full` draws it (a one-line strip under 120 columns) as soon as two or more agents are in the visible runs, or anything needs you (an approval, a question, a worker waiting, a plan) |
 | full | one row per agent with its name, a status line and one figure |
 | compact | a narrower panel |
 | hidden | no panel; the transcript takes the width |
 
-Under 120 columns the panel becomes a one-line strip at the edge, or is off. `/panel full`, `/panel compact` and `/panel hidden` set the size directly; your choice is kept for the next session.
+Under 120 columns the panel becomes a one-line strip at the edge, or is off. `/panel auto`, `/panel full`, `/panel compact` and `/panel hidden` set the size directly; your choice is kept for the next session. A plain chat's subtitle in the panel reads `chat · 2k` (its tokens).
 
-Workflow and consensus runs also draw their own sections in the panel: the phases of a workflow, the rounds of a judged plan.
+Workflow and consensus runs also draw their own sections in the panel: the phases of a workflow, the rounds of a judged plan. When the lead keeps a plan with the `update_plan` tool, a `Plan 3/7` section sits above the agents (`✓` done, `▸` in progress, `·` pending; at most 7 rows, then `… N more`), and the one-line strip shows `Plan 3/7`.
 
 ![The full side panel during a five-agent swarm, with Verify changes waiting for approval first, followed by Ticket flow, Regression audit, Docs polish and the Lead; short model-written status lines, turn counts, and $0.05 spent are visible.](/assets/shots/cli/panel-full.webp)
 
@@ -31,7 +32,7 @@ Rows are sorted by attention. Each row has:
 - **a status line**, a short sentence written by a model about what the agent is doing right now;
 - **one figure**; a `$` amount appears only when the agent's cost is known (a price is set for its model).
 
-An agent stopped because it used up its turns is shown as such, not as a finished report.
+An agent stopped because it used up its turns is shown as such, not as a finished report. A worker that changed nothing says `no file changes`; one that changed files shows `+N −M in K files`, counted from its own isolated copy, never from your uncommitted changes. In the run palette a finished run is drawn with `✓`, a failed one with `✕` and a stopped one with `■` instead of a full progress bar.
 
 ### AI status lines
 
@@ -83,6 +84,6 @@ A conversation can have several runs at once: a chat turn, a swarm, a workflow, 
 
 ## Limits
 
-How many agents may run at once, how deep they may start sub-agents, how many turns each may take and how long a sub-agent may run are settings in **Agents & limits** (by default: 4 at once, depth 2, 60 turns, 30 minutes). Sub-agents work in isolated copies of the project by default, and their changes are merged back when the lead integrates them.
+How many agents may run at once, how deep they may start sub-agents, how many turns each may take and how long a worker may run are settings in **Agents & limits** (by default: 4 at once, depth 2, 60 turns, 30 minutes). Sub-agents work in isolated copies of the project by default, and their changes are merged back when the lead integrates them.
 
 <!-- source: C:README.md:89-101, C:AGENTS.md:217-227, C:docs/keybindings.md:31-38, C:docs/keybindings.md:660-661,706, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap/bindings.ex:225-233,55-56, C:docs/settings.md:88-98,142,154, C:apps/swarm_code_core/lib/swarm_code/commands.ex:14 -->
