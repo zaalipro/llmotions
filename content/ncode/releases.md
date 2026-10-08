@@ -1,3 +1,17 @@
+## CLI 0.2.2 — 2026-10-08 {#cli-v0-2-2}
+- cli: ncode-0.2.2-darwin-arm64.tar.gz sha256 9c18bcd46799903d4aeae417f810c872ef73cba8a9c4534d188005d3ab88162c
+
+### What's new in the command-line app
+
+- **Effort follows a default.** The `/effort` picker and the `/worker_effort` picker always start with a `default` row, and `/effort default` (or `/worker_effort default`) clears the conversation's own level so it follows the default again. Typing a space after either command lists `default` first too.
+- **`NCODE_EFFORT` is honoured.** With `NCODE_EFFORT=medium` set and no `/effort` yet, the session now runs at that level, the status line shows it, and the `/effort` list and picker mark it as the one in force, saying where it comes from. An `/effort` you type still wins for the conversation.
+- **The choice list opens on what you have.** The list under the composer opens with the cursor on the value in force, and marks it with a muted dot before its description instead of the words "(current)". Enter on an untouched list runs the current value again.
+- **New scheduled tasks match the Mac app.** A task made in the terminal starts with its effort on `default` (it follows Settings' **Scheduled effort**; the form names the level) instead of a fixed `medium`, and its time zone starts on your Mac's zone instead of UTC.
+- **A truthful quit summary.** The `Files changed` line of the summary printed when you quit lists the net change of the session: a file that is back to what it was before the session, for example after `/rewind`, is no longer listed.
+- **Every call is a bar.** In the speed history of the side panel, one bar is one finished model call, so two calls that end in the same second are no longer drawn as one, and a lone sample is drawn at half height instead of as a full block.
+
+The command-line app reads the same database as the Mac app 0.2.2; no data format changed. This developer preview requires macOS 15 or later on Apple silicon and installs with the one-line installer; see [Install](/docs/cli/install/). Run the installer again to update from 0.2.1, 0.2.0 or 0.1.0.
+
 ## 0.2.2 — 2026-10-08 {#v0-2-2}
 - desktop: ncode-0.2.2.dmg sha256 9ca9409d0140b0d95b59efe6886855194f556a17ed08261488873cb30447eccc
 

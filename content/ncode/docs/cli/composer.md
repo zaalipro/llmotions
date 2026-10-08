@@ -24,7 +24,7 @@ Typing `/` lists every command above the composer, and the list narrows as you t
 
 [[Tab]] also completes a file path after `@`, so you can point the assistant at a file by name: `explain @lib/app/router.ex`. A file whose name starts with what you typed comes first: `@mi` lists `mix.exs` before the files under `priv/repo/migrations/`.
 
-After a command that takes a fixed set of values (`/panel `, `/effort `, `/approval `, `/theme ` and more), the choices open under the composer as a list you can move through with [[Up]] and [[Down]], complete with [[Tab]] and run with [[Enter]]; [[Esc]] closes just the list. The command word is coloured while you type it, and an unknown `/word` is muted.
+After a command that takes a fixed set of values (`/panel `, `/effort `, `/approval `, `/theme ` and more), the choices open under the composer as a list you can move through with [[Up]] and [[Down]], complete with [[Tab]] and run with [[Enter]]; [[Esc]] closes just the list. The list opens on the value in force, marked with a muted `●`. The command word is coloured while you type it, and an unknown `/word` is muted.
 
 The full list is on [Slash commands](/docs/cli/commands/#choices-for-an-argument).
 

@@ -15,7 +15,7 @@ description: What each part of the full-screen session shows, how to read long o
 | Transcript | your messages, the assistant's answers, and one row per tool call (a file read, an edit, a command) |
 | Side panel | one row per agent at work, most urgent first; by default (`auto`) it stays out of the way until two or more agents work or something needs you; [[Ctrl]]+[[B]] cycles auto, full, compact and hidden (see [Agents](/docs/cli/agents/)) |
 | Composer | your draft; [[Enter]] sends it (see [Composer](/docs/cli/composer/)) |
-| Status line | the project's approval mode (read-only, auto or full access), always, the model with its effort, the worker model (`worker <model>`) while it differs, how much context is used against the model's window (`ctx 8k/1M`), the cost, and hints for the keys that work right now; when the side panel is not showing them, the busiest model's tokens per second and the memory (`142 tok/s · RAM 312 MB`) |
+| Status line | the project's approval mode (read-only, auto or full access), always, the model with the effort in force (the conversation's own, else `{{env_prefix}}EFFORT`, else the default in Settings), the worker model (`worker <model>`) while it differs, how much context is used against the model's window (`ctx 8k/1M`), the cost, and hints for the keys that work right now; when the side panel is not showing them, the busiest model's tokens per second and the memory (`142 tok/s · RAM 312 MB`) |
 
 Under 120 columns the side panel becomes a one-line strip, or disappears. A small 80 × 24 terminal still works. While a run retries a failed provider call the turn header says `retrying 2/5 · HTTP 500` instead of `thinking`, and it says `writing` as soon as the answer starts to stream.
 
@@ -75,6 +75,7 @@ Spent         12.4k tokens · $0.03 · 6m 12s
 ```
 
 - **The last turns.** Up to the last 3 exchanges (`terminal.exit_transcript`: 0 to 20, `0` prints none): your prompt after `› `, the assistant's reply as it was written, and a `$ ` line for a command you ran with `!`. Turns you rewound are left out. A long reply is cut at 4,000 bytes and the whole print at 24 KiB.
+- **The Files changed line** counts the net change of the session, with the first three names (`2 · NOTES.md, src/app.ex`, then `+N` for the rest). A file that is back to what it was before the session, because you rewound it or reverted it by hand, is not listed; a file the session created and then removed is not listed either. The line is left out when nothing changed.
 - **The Spent line** adds tokens in and out (`12.4k`, `1.3M`), the dollar cost, and how long the session ran (`45s`, `6m 12s`, `1h 05m`). The dollar part appears only when every run of the session has a known cost; below one cent it reads `<$0.01`. The line is left out when no run started.
 - Only the full screen prints these. `-p` and `--plain` print neither.
 

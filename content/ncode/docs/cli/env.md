@@ -17,7 +17,7 @@ These create a provider only when the database has **no usable provider** yet, a
 | `{{env_prefix}}MODEL` | the model id; `OPENAI_MODEL` or `ANTHROPIC_MODEL` also work |
 | `{{env_prefix}}BASE_URL` | the endpoint; OpenAI-compatible URLs end in `/v1`, Anthropic URLs do not. `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` also work; with only `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` set, the endpoint defaults to `https://api.anthropic.com` or `https://api.openai.com/v1` |
 | `{{env_prefix}}API_KEY` | the key; wins over `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. May be empty for a local server |
-| `{{env_prefix}}EFFORT` | the reasoning effort for that first setup (`medium` if unset) |
+| `{{env_prefix}}EFFORT` | the reasoning effort for that first setup (`medium` if unset), and for this session's chat model while the conversation has no level of its own: the status line shows it and the `/effort` list and picker mark it. An `/effort` you set wins for the conversation; `/effort default` gives it back |
 
 ## Where they are loaded from
 

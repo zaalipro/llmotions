@@ -55,8 +55,8 @@ See [Modes and run types](/docs/cli/modes/) and [Workflows](/docs/cli/workflows/
 |---|---|
 | `/model [model]` | switch this conversation's chat model; alone, a picker |
 | `/worker_model [model]` | switch the model the workers use (**Worker model**); alone, a picker |
-| `/effort [level]` | reasoning effort of the chat model; alone, a picker of the levels the model offers |
-| `/worker_effort [level]` | reasoning effort of the worker model (**Worker effort**); alone, a picker |
+| `/effort [level]` | reasoning effort of the chat model; alone, a picker of `default` and the levels the model offers; `/effort default` gives the conversation back to the default |
+| `/worker_effort [level]` | reasoning effort of the worker model (**Worker effort**); alone, a picker; `/worker_effort default` gives it back to the default |
 | `/profile [name]` | apply a profile of the [project file](/docs/cli/project/) (its models and efforts) to this conversation; alone, list the profiles |
 
 The worker commands were called `/swarm_model` and `/swarm_effort` before 0.2.1. The old names still work, but they are no longer listed.
@@ -90,14 +90,14 @@ After a command that takes one of a fixed set of values, type a space and the ch
 | Type | The list shows |
 |---|---|
 | `/panel ` | `auto`, `full`, `compact`, `hidden`, `summaries on`, `summaries off` |
-| `/effort `, `/worker_effort ` | the levels the model offers |
+| `/effort `, `/worker_effort ` | `default`, then the levels the model offers |
 | `/approval ` | `read-only`, `auto`, `full` |
 | `/theme ` | `dark`, `light` and every palette |
 | `/diff `, `/mouse `, `/ultra ` | `on`, `off` |
 | `/model `, `/worker_model ` | the models of your providers |
 | `/resume ` | your saved conversations |
 
-The value that is in force is marked. [[Up]] and [[Down]] move through the list, [[Tab]] completes the highlighted choice, and [[Enter]] completes it and runs the command; when the draft already says exactly one choice, [[Enter]] just sends it. [[Esc]] closes the list and nothing else, and the list stays closed until you leave that command's argument. `/effort` with no space after it still opens the picker. A command that takes free text (`/goal`, `/search`, `/rename` and so on) has no list.
+The list opens with the cursor on the value that is in force, and that row is marked with a muted `●` before its description (`*` on an ASCII terminal), so [[Enter]] on a list you have not touched runs the current value again. [[Up]] and [[Down]] move through the list, [[Tab]] completes the highlighted choice, and [[Enter]] completes it and runs the command; when the draft already says exactly one choice, [[Enter]] just sends it. [[Esc]] closes the list and nothing else, and the list stays closed until you leave that command's argument. `/effort` with no space after it still opens the picker. A command that takes free text (`/goal`, `/search`, `/rename` and so on) has no list.
 
 The command word in the composer is coloured too: a command {{product}} knows is drawn bold in the accent colour, an unknown `/word` is muted. Your own commands and workflows are known to the session, not to the composer, so they read as unknown there; they still run.
 
