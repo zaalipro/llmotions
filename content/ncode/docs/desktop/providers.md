@@ -44,7 +44,7 @@ Click **Efforts** on a provider's row to edit which effort levels it offers and 
 
 ## Prices, usage and budget
 
-- **Settings → Pricing** holds a price per million tokens for each model: input, output, cache read and cache write, plus its context window. With prices set, every run, agent and conversation shows what it cost.
+- **Settings → Pricing** holds a price per million tokens for each model: input, output, cache read and cache write, plus its context window (8,000 to 2,000,000 tokens). A model with no window set there gets 1,000,000 tokens. With prices set, every run, agent and conversation shows what it cost.
 - **Usage history** in the rail shows spend over the last 7, 30 or 90 days, run by run.
 - **Settings → Budget → Monthly budget (USD)** is a target the usage bar fills against. Nothing stops when it is reached.
 

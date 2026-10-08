@@ -15,7 +15,7 @@ description: What each part of the full-screen session shows, how to read long o
 | Transcript | your messages, the assistant's answers, and one row per tool call (a file read, an edit, a command) |
 | Side panel | one row per agent at work, most urgent first; by default (`auto`) it stays out of the way until two or more agents work or something needs you; [[Ctrl]]+[[B]] cycles auto, full, compact and hidden (see [Agents](/docs/cli/agents/)) |
 | Composer | your draft; [[Enter]] sends it (see [Composer](/docs/cli/composer/)) |
-| Status line | the project's approval mode (read-only, auto or full access), always, the model with its effort, and hints for the keys that work right now |
+| Status line | the project's approval mode (read-only, auto or full access), always, the model with its effort, the worker model (`worker <model>`) while it differs, how much context is used against the model's window (`ctx 8k/1M`), the cost, and hints for the keys that work right now; when the side panel is not showing them, the busiest model's tokens per second and the memory (`142 tok/s · RAM 312 MB`) |
 
 Under 120 columns the side panel becomes a one-line strip, or disappears. A small 80 × 24 terminal still works. While a run retries a failed provider call the turn header says `retrying 2/5 · HTTP 500` instead of `thinking`, and it says `writing` as soon as the answer starts to stream.
 
@@ -84,4 +84,4 @@ A [[Ctrl]]+[[C]] outside the full screen (while it starts, during a `-p` run, or
 
 This screenshot was taken with 0.1.0, whose summary has no turns above it and no Spent line.
 
-<!-- source: C:README.md:70-93, C:README.md:115-126, C:README.md:223-228, C:AGENTS.md:171-177, C:AGENTS.md:186-188, C:AGENTS.md:208-213, C:AGENTS.md:219-227, C:AGENTS.md:256-259, C:docs/keybindings.md:6-13,21-38,50-61,81-88, C:apps/swarm_code_core/lib/swarm_code/commands.ex:36-38 -->
+<!-- source: C:README.md:70-93, C:README.md:115-126, C:README.md:223-228, C:AGENTS.md:171-177, C:AGENTS.md:186-188, C:AGENTS.md:208-213, C:AGENTS.md:219-227, C:AGENTS.md:256-259, C:docs/keybindings.md:6-13,21-38,50-61,81-88, C:apps/swarm_code_core/lib/swarm_code/commands.ex:36-38, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/projector/vitals.ex, C:docs/superpowers/plans/2026-10-08-cli-0.2.1/notes/U.md:U2 -->

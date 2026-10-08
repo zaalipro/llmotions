@@ -24,7 +24,9 @@ Typing `/` lists every command above the composer, and the list narrows as you t
 
 [[Tab]] also completes a file path after `@`, so you can point the assistant at a file by name: `explain @lib/app/router.ex`. A file whose name starts with what you typed comes first: `@mi` lists `mix.exs` before the files under `priv/repo/migrations/`.
 
-The full list is on [Slash commands](/docs/cli/commands/).
+After a command that takes a fixed set of values (`/panel `, `/effort `, `/approval `, `/theme ` and more), the choices open under the composer as a list you can move through with [[Up]] and [[Down]], complete with [[Tab]] and run with [[Enter]]; [[Esc]] closes just the list. The command word is coloured while you type it, and an unknown `/word` is muted.
+
+The full list is on [Slash commands](/docs/cli/commands/#choices-for-an-argument).
 
 ## Running a shell command with `!`
 
@@ -79,4 +81,4 @@ When a message talks about a *workflow*, the word is highlighted and [[Enter]] s
 - `/stop` stops everything running in this conversation.
 - [[Esc]] twice quickly (two presses within 0.6 seconds), with an empty draft and nothing streaming, opens the [rewind list](/docs/cli/rewind/) to go back to an earlier turn and edit it. `/undo` rewinds the last turn.
 
-<!-- source: C:README.md:74-85, C:README.md:216-219, C:AGENTS.md:171-192, C:AGENTS.md:241-249, C:docs/keybindings.md:41-49,63-88, C:apps/swarm_code_core/lib/swarm_code/commands.ex:25,33, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap.ex:165-196, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/slash_palette.ex:64,158-193, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/composer.ex:162-169 -->
+<!-- source: C:README.md:74-85, C:README.md:216-219, C:AGENTS.md:171-192, C:AGENTS.md:241-249, C:docs/keybindings.md:41-49,63-88, C:apps/swarm_code_core/lib/swarm_code/commands.ex:25,33, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/keymap.ex:165-196, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/slash_palette.ex:64,158-193, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/composer.ex:162-169, C:apps/swarm_code_cli/lib/swarm_code_cli/ui/slash_args.ex, C:docs/superpowers/plans/2026-10-08-cli-0.2.1/notes/B.md -->

@@ -34,6 +34,11 @@ Every setting the desktop app has, and this terminal's own, are in one full-scre
 
 The [settings reference](/docs/cli/settings-reference/) lists every key with its default.
 
+### Model lists and context windows
+
+- **Fetch models** (a provider's page) and **Fetch every provider's models** (Providers, and Models & effort) save the list the endpoint names, and say what happened on the row you started them from: `✓ 12 models · 3 new · 2 removed`, or the failure in a sentence. In the model picker, [[F]] starts a fetch and the provider's heading shows the result. See [Providers and models](/docs/cli/providers/).
+- **Models & effort** has a **context windows** group, one row for each model the conversation uses, with the slots it fills on the right (`chat · worker` when one model fills both). A model with no window of its own reads `1M default`. Edit a row in place (8,000 to 2,000,000 tokens; [[R]] puts it back); the window is stored on the model's price row, so a model without one opens its price draft. The Pricing page edits the same value.
+
 ## Moving around
 
 | Key | Does |
@@ -75,4 +80,4 @@ Provider and search keys are pasted, never typed out or shown. The row reads `�
 
 Testing a key, fetching a model list, probing an MCP server and measuring storage run as a task with its seconds shown. `c` cancels it, and leaving the page cancels what it started.
 
-<!-- source: C:README.md:231-263, C:README.md:276-281, C:rel/overlays/bin/swarmcode:19-27,146-162,248-257, C:docs/keybindings.md:740-748, C:docs/settings.md:1-9, C:AGENTS.md:261-264 -->
+<!-- source: C:README.md:231-263, C:README.md:276-281, C:rel/overlays/bin/swarmcode:19-27,146-162,248-257, C:docs/keybindings.md:740-748, C:docs/settings.md:1-9, C:AGENTS.md:261-264, C:docs/superpowers/plans/2026-10-08-cli-0.2.1/notes/U.md:U3, C:apps/swarm_code_daemon/lib/swarm_code/daemon/service/settings/providers.ex -->
