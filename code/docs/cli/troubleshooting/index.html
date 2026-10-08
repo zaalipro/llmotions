@@ -47,7 +47,7 @@ Set NCODE_BASE_URL, or run 'ncode settings providers'.</pre></div>
 <p>Open the desktop app once, quit it, and run <code>ncode</code> again.</p>
 <div class="term"><pre>This ncode database was upgraded by a newer ncode app than this ncode supports.
 Install the ncode CLI that matches your ncode app (ncode --version shows this one: 0.2.0); the database was not changed.</pre></div>
-<p>Update <code>ncode</code> by re-running the <a href="/docs/cli/install/#update">installer</a>. The 0.1.0 command refuses a database that the 0.2.0 app has upgraded, with the first of these two sentences; installing 0.2.0 fixes it, and the 0.2.0 message also names the version. The app and the CLI are released together, so keep them on the same version. In both cases nothing in the database was changed.</p>
+<p>Update <code>ncode</code> by re-running the <a href="/docs/cli/install/#update">installer</a>. The 0.1.0 command refuses a database that a 0.2 app has upgraded, with the first of these two sentences; installing 0.2.0 fixes it, and the 0.2.0 message also names the version. The app and the CLI are numbered separately; keep both on the 0.2 line (ncode 0.2.1 goes with ncode 0.2.0). In both cases nothing in the database was changed.</p>
 <h3 id="the-data-folder">The data folder<a class="hash" href="#the-data-folder" aria-label="Link to The data folder">#</a></h3>
 <div class="term"><pre>ncode could not safely open its private data folder.</pre></div>
 <p><code>~/Library/Application Support/SwarmCode</code> must belong to you and have mode <code>0700</code>. Check it with <code>ls -ld</code> and fix it with <code>chmod 700</code> on that folder.</p>

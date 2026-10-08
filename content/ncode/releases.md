@@ -1,9 +1,23 @@
+## 0.2.1 — 2026-10-08 {#v0-2-1}
+- desktop: ncode-0.2.1.dmg sha256 d2771c02414c5d4b715e0c0975c0923178841f8a0df2fec3f46cc16313d4e018
+
+### What's new in the Mac app
+
+- **Read-only asks.** In read-only mode ncode now asks before each write and each command, instead of blocking them. Allow this one, deny it, or deny it and stop the run.
+- **Rewind from a turn.** Pick a turn and go back: the files that turn and the later turns changed are restored, and the conversation returns with them, so you can edit the prompt and send it again.
+- **Permission rules and hook events.** The project config file takes permission rules, and project hooks can now react to more events.
+- **A live plan for multi-step work.** When a task takes several steps, the agent keeps a plan that updates as it works, so you can see what is done and what is next.
+- **Effort slider.** The effort setting is now a slider that follows the theme colours.
+- **Fixes.** Clearer messages when a rewind or a shell command cannot finish, and a round of smaller fixes.
+
+The command-line app has its own release, CLI 0.2.0, which goes with this version. This developer preview requires macOS 15 or later on Apple silicon. The Mac app is not notarized; follow the [first-launch guide](/docs/desktop/install/#first-launch).
+
 ## CLI 0.2.0 — 2026-10-08 {#cli-v0-2-0}
 - cli: ncode-0.2.0-darwin-arm64.tar.gz sha256 3a5d4c6bf376f10c56738d9b423c206ea83ccc1e748f427677f96f842bbc81e8
 
 ### What's new in the command-line app
 
-- **Same engine as the Mac app.** The command-line app now shares the Mac app 0.2.0 engine, so conversations, approvals, rewind and workflows behave the same in both. If the Mac app has upgraded your database to a version this command-line app does not know, it says so and leaves the database untouched. A database file with the wrong permissions gets its own message and the `chmod 600` command to fix it.
+- **Same engine as the Mac app.** The command-line app now shares the Mac app's 0.2 engine, so conversations, approvals, rewind and workflows behave the same in both. If the Mac app has upgraded your database to a version this command-line app does not know, it says so and leaves the database untouched. A database file with the wrong permissions gets its own message and the `chmod 600` command to fix it.
 - **Read-only asks.** In read-only mode, ncode now asks before it writes or runs a command, instead of refusing outright. Allow this one, deny it, or deny it and stop the run. Manual approval picks trust the project like the Mac app does and say so.
 - **Rewind.** `/rewind`, or Esc twice, lists your turns. Going back restores the files that turn and the later turns changed, and takes the conversation back with them, so you can edit the prompt and send it again.
 - **A steadier terminal.** A slow terminal no longer ends your session, and a busy terminal pipe no longer crashes the screen. Queued messages survive switching conversation or quitting, `/queue` lists, edits and removes them, and a failed run shows the HTTP status and how to retry it.

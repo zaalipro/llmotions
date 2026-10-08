@@ -24,7 +24,7 @@ If you start the app while a `{{cmd}}` session is already open, the session show
 
 ## Upgrading together
 
-Update both on the same day: {{product}} 0.2.0 (the app) goes with `{{cmd}}` 0.2.0. The database format changes with the app, and `{{cmd}}` refuses a database it does not understand rather than risk it. A `{{cmd}}` 0.1.0 refuses a database that the 0.2.0 app has upgraded, so update the command after the app, with the [installer](/docs/cli/install/#update):
+Update both on the same day: {{product}} {{version}} (the app) goes with `{{cmd}}` {{cli_version}}. The app and the command are numbered separately, so their versions can differ; both are the 0.2 line. The database format changes with the app, and `{{cmd}}` refuses a database it does not understand rather than risk it. A `{{cmd}}` 0.1.0 refuses a database that a 0.2 app has upgraded, so update the command after the app, with the [installer](/docs/cli/install/#update):
 
 | `{{cmd}}` says | Do this |
 |---|---|

@@ -58,7 +58,7 @@ This {{product}} database was upgraded by a newer {{product}} app than this {{cm
 Install the {{cmd}} CLI that matches your {{product}} app ({{cmd}} --version shows this one: {{cli_version}}); the database was not changed.
 ```
 
-Update `{{cmd}}` by re-running the [installer](/docs/cli/install/#update). The 0.1.0 command refuses a database that the 0.2.0 app has upgraded, with the first of these two sentences; installing 0.2.0 fixes it, and the 0.2.0 message also names the version. The app and the CLI are released together, so keep them on the same version. In both cases nothing in the database was changed.
+Update `{{cmd}}` by re-running the [installer](/docs/cli/install/#update). The 0.1.0 command refuses a database that a 0.2 app has upgraded, with the first of these two sentences; installing 0.2.0 fixes it, and the 0.2.0 message also names the version. The app and the CLI are numbered separately; keep both on the 0.2 line ({{product}} {{version}} goes with {{cmd}} {{cli_version}}). In both cases nothing in the database was changed.
 
 ### The data folder
 
