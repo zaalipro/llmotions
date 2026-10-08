@@ -80,9 +80,8 @@ uninstall() {
 
 main() {
   VERSION="${NCODE_VERSION:-0.2.0}"
-  # The orchestrator replaces the next line with the checksum of the 0.2.0 tarball after the
-  # release build. Until then the installer refuses to run (see the check below).
-  SHA256="REPLACE_WITH_0.2.0_SHA256"
+  # The next line holds the SHA-256 of the 0.2.0 tarball, stamped by the release build.
+  SHA256="3a5d4c6bf376f10c56738d9b423c206ea83ccc1e748f427677f96f842bbc81e8"
   if [ -n "${NCODE_TEST_SHA256:-}" ]; then
     SHA256="$NCODE_TEST_SHA256"
   fi

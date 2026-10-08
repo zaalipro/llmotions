@@ -10,6 +10,7 @@ the installer under a pseudo-terminal of their own.
 import hashlib
 import os
 import platform
+import re
 import pty
 import select
 import shutil
@@ -144,21 +145,27 @@ class SyntaxAndPlaceholder(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertNotIn("bash", INSTALL.read_text().splitlines()[0])
 
-    def test_default_version_and_placeholder_are_in_the_script(self):
+    def test_default_version_and_stamped_checksum_are_in_the_script(self):
         text = INSTALL.read_text()
         self.assertIn('VERSION="${NCODE_VERSION:-0.2.0}"', text)
-        self.assertIn('SHA256="%s"' % PLACEHOLDER, text)
+        self.assertNotIn(PLACEHOLDER, text)
+        stamped = re.search(r'(?m)^\s*SHA256="([0-9a-f]{64})"$', text)
+        self.assertIsNotNone(stamped)
+        releases = (INSTALL.parents[1] / "content" / "ncode" / "releases.md").read_text()
+        listed = re.search(r"(?m)^- cli: ncode-0\.2\.0-darwin-arm64\.tar\.gz sha256 ([0-9a-f]{64})$", releases)
+        self.assertIsNotNone(listed)
+        self.assertEqual(stamped.group(1), listed.group(1))
 
-    def test_placeholder_refuses_before_downloading(self):
+    def test_pinned_checksum_refuses_another_tarball(self):
         sc = Scratch(self)
         tgz, _ = make_tarball(sc.dl)
         code, out, err = sc.run([], {"NCODE_TARBALL_URL": "file://" + str(tgz)})
         self.assertEqual(code, 1)
-        self.assertIn("ncode: this installer has no checksum yet.", err)
-        self.assertNotIn("Downloading", out)
-        self.assertFalse(sc.prefix.exists())
+        self.assertIn("ncode: checksum mismatch for ncode-0.2.0-darwin-arm64.tar.gz", err)
+        self.assertIn("Nothing was installed.", err)
+        self.assertFalse((sc.share).exists())
 
-    def test_help_and_uninstall_work_with_the_placeholder(self):
+    def test_help_and_uninstall_work_without_a_download(self):
         sc = Scratch(self)
         self.assertEqual(sc.run(["--help"])[0], 0)
 
