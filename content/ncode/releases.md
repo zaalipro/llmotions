@@ -1,3 +1,30 @@
+## 0.2.2 — 2026-10-08 {#v0-2-2}
+- desktop: ncode-0.2.2.dmg sha256 9ca9409d0140b0d95b59efe6886855194f556a17ed08261488873cb30447eccc
+
+### What's new in the Mac app
+
+- **A 1M context window by default.** A model that has no context window of its own in Settings → Pricing now gets 1,000,000 tokens, where it used to be held to a budget of about 120,000 (160,000 for Claude models), so long conversations are no longer cut short for models that can take them. A window you set per model still wins. If a provider's real window is smaller and it refuses a long history, ncode trims under what the provider named, keeps that smaller budget for the rest of the run and carries on.
+- **A workflow can run in another approval mode.** The engine can now start a workflow in an approval mode for that run only, the way a chat turn can; the command-line app's `--approval` uses it. The project's own mode never changes, an untrusted project still refuses Auto and Full access, and the Mac app's own workflow launcher is unchanged.
+- **Retries say why.** A retried request now reads `retrying 2/5 · HTTP 500` (or `HTTP 429`) when the provider answered with a status, instead of a bare count.
+- **A truer Read-only row.** The approval menu says Read-only "asks before every write and command", which is what it has done since 0.2.1.
+
+This version changes no data format. The command-line app has its own release, CLI 0.2.1, which goes with it. This developer preview requires macOS 15 or later on Apple silicon. The Mac app is not notarized; follow the [first-launch guide](/docs/desktop/install/#first-launch).
+
+## CLI 0.2.1 — 2026-10-08 {#cli-v0-2-1}
+- cli: ncode-0.2.1-darwin-arm64.tar.gz sha256 35f5b10d4df133b3d1b13322781515f8e54230cf1eb046d0164c3b19de8353af
+
+### What's new in the command-line app
+
+- **Speed and memory at the top of the side panel.** The first block of the panel shows the output tokens per second of every model the conversation uses (main, worker, validator, with a small history line for each) and how much memory ncode takes, as a gauge with the number. Idle models are dimmed so only what is streaming catches the eye. With the panel hidden, or as a one-line strip, the busiest model's tokens per second and the memory move to the strip or the status line (the new `vitals` item of the status line).
+- **The effort picker works.** In `/effort` the arrow keys now move a visible cursor, and Enter picks the level it shows. The same picker serves the worker.
+- **Worker, not swarm.** The helper agents' slot is called Worker everywhere, as in the Mac app: the status line says `worker <model>`, and the commands are `/worker_model` and `/worker_effort`. `/swarm_model` and `/swarm_effort` still work, but are no longer listed.
+- **Choices as you type.** After `/panel `, `/effort `, `/approval `, `/theme ` and the other commands with a fixed set of values, a list of the choices opens under the composer, filtered by what you typed, with the current one marked. Up and Down move, Tab completes, Enter completes and runs, and Esc closes the list and nothing else. The command word itself is coloured, and an unknown `/word` is muted.
+- **Fetch models saves.** Fetching a provider's models, or every provider's, now saves the list the endpoint names: a renamed model's old id disappears, and ids with a slash such as `ms/glm-5.2` work. The screen where you started it says what happened, for example `12 models · 3 new · 2 removed`, or the error in a sentence.
+- **A 1M context window by default, per model.** The status line shows what is used against the model's window (`8k/1M`). A model with no window of its own gets 1,000,000 tokens; set one per model in Settings → Models & effort (context windows) or in Pricing. A smaller real window is learned from the provider's refusal once.
+- **From the Mac app.** `/profile` applies a profile of the project file, `/resume-run` skips runs that were already resumed or rewound, and a workflow launched with `--approval` runs in that mode for that run only. The engine is the one of Mac app 0.2.2, so the retry line reads `retrying 2/5 · HTTP 500`.
+
+The command-line app reads the same database as the Mac app 0.2.2; no data format changed. This developer preview requires macOS 15 or later on Apple silicon and installs with the one-line installer; see [Install](/docs/cli/install/). Run the installer again to update from 0.2.0 or 0.1.0.
+
 ## 0.2.1 — 2026-10-08 {#v0-2-1}
 - desktop: ncode-0.2.1.dmg sha256 d2771c02414c5d4b715e0c0975c0923178841f8a0df2fec3f46cc16313d4e018
 
