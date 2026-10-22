@@ -22,4 +22,6 @@ A task's runs are ordinary runs in their own conversation, so you can open them 
 
 The model and effort that new tasks use by default are **Scheduled task model** and **Scheduled effort** in Settings → Models & effort.
 
+A new task's form starts like the Mac app's. **Effort** is `default` (the form names the level it follows, for example `default · high, from Settings`): a task left on `default` keeps no effort of its own and follows **Scheduled effort**, also when you change that setting later; pick a level to give the task its own. **Timezone** starts on your Mac's zone; leave it blank and it is filled with the same zone.
+
 <!-- source: C:apps/swarm_code_daemon/lib/swarm_code/daemon/boot.ex:14, C:apps/swarm_code_daemon/lib/swarm_code/domain/runtime.ex:4, C:apps/swarm_code_daemon/lib/swarm_code/domain/feature_catalog.ex:212-250, C:README.md:223-224, C:README.md:300-303, C:docs/settings.md:17,22, D:lib/swarm_code/scheduler.ex:1-19 -->

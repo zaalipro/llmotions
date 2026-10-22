@@ -25,13 +25,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INSTALL = HERE.parent / "code" / "install.sh"
 SCRATCH_ROOT = Path.home() / ".cache" / "ncode" / "cli020" / "G"
-PLACEHOLDER = "REPLACE_WITH_0.2.1_SHA256"
+PLACEHOLDER = "REPLACE_WITH_0.2.2_SHA256"
 SYSTEM_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 
 ON_APPLE_SILICON = platform.system() == "Darwin" and platform.machine() == "arm64"
 
 
-def make_tarball(dest_dir, version="0.2.1", marker="fresh"):
+def make_tarball(dest_dir, version="0.2.2", marker="fresh"):
     """A tarball shaped like a release: ncode-<v>/bin/{ncode,swarmcode}, releases/COOKIE."""
     root = Path(dest_dir) / ("stage-" + marker)
     rel = root / ("ncode-" + version)
@@ -147,12 +147,12 @@ class SyntaxAndPlaceholder(unittest.TestCase):
 
     def test_default_version_and_stamped_checksum_are_in_the_script(self):
         text = INSTALL.read_text()
-        self.assertIn('VERSION="${NCODE_VERSION:-0.2.1}"', text)
+        self.assertIn('VERSION="${NCODE_VERSION:-0.2.2}"', text)
         self.assertNotIn(PLACEHOLDER, text)
         stamped = re.search(r'(?m)^\s*SHA256="([0-9a-f]{64})"$', text)
         self.assertIsNotNone(stamped)
         releases = (INSTALL.parents[1] / "content" / "ncode" / "releases.md").read_text()
-        listed = re.search(r"(?m)^- cli: ncode-0\.2\.1-darwin-arm64\.tar\.gz sha256 ([0-9a-f]{64})$", releases)
+        listed = re.search(r"(?m)^- cli: ncode-0\.2\.2-darwin-arm64\.tar\.gz sha256 ([0-9a-f]{64})$", releases)
         self.assertIsNotNone(listed)
         self.assertEqual(stamped.group(1), listed.group(1))
 
@@ -161,7 +161,7 @@ class SyntaxAndPlaceholder(unittest.TestCase):
         tgz, _ = make_tarball(sc.dl)
         code, out, err = sc.run([], {"NCODE_TARBALL_URL": "file://" + str(tgz)})
         self.assertEqual(code, 1)
-        self.assertIn("ncode: checksum mismatch for ncode-0.2.1-darwin-arm64.tar.gz", err)
+        self.assertIn("ncode: checksum mismatch for ncode-0.2.2-darwin-arm64.tar.gz", err)
         self.assertIn("Nothing was installed.", err)
         self.assertFalse((sc.share).exists())
 
@@ -183,7 +183,7 @@ class Install(unittest.TestCase):
         self.assertEqual(oct((sc.share / "releases" / "COOKIE").stat().st_mode & 0o777), "0o600")
         self.assertIn("Checksum OK", out)
         # the version line comes from the installed command
-        self.assertIn("ncode 0.2.1", out)
+        self.assertIn("ncode 0.2.2", out)
         # off PATH: the exact export line, then the provider next step
         self.assertIn("echo 'export PATH=\"%s:$PATH\"' >> ~/.zshrc" % sc.bin, out)
         self.assertTrue(out.rstrip().endswith(
@@ -192,7 +192,7 @@ class Install(unittest.TestCase):
         # the shim runs the release
         shim = subprocess.run([str(sc.bin / "ncode"), "--version"], capture_output=True, text=True,
                               env=sc.env())
-        self.assertEqual(shim.stdout.strip(), "ncode 0.2.1")
+        self.assertEqual(shim.stdout.strip(), "ncode 0.2.2")
 
         tgz2, sha2 = make_tarball(sc.dl, marker="second")
         code, out, err = sc.run([], sc.install_env(tgz2, sha2))
@@ -223,11 +223,11 @@ class Install(unittest.TestCase):
         sc = Scratch(self)
         _seed_install(sc)
         bad = sc.dl / "bad.tar.gz"
-        stage = sc.dl / "bad" / "ncode-0.2.1"
+        stage = sc.dl / "bad" / "ncode-0.2.2"
         stage.mkdir(parents=True)
         (stage / "README").write_text("no binary\n")
         with tarfile.open(str(bad), "w:gz") as tar:
-            tar.add(str(stage), arcname="ncode-0.2.1")
+            tar.add(str(stage), arcname="ncode-0.2.2")
         sha = hashlib.sha256(bad.read_bytes()).hexdigest()
         code, _, err = sc.run([], sc.install_env(bad, sha))
         self.assertEqual(code, 1)
