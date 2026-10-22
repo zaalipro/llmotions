@@ -861,7 +861,7 @@ def topbar(site, product=None):
         '<span class="d-docs" aria-hidden="true">docs</span>'
         '<nav class="d-switch" aria-label="Documentation set">%s</nav>%s'
         '<nav class="d-links" aria-label="Site"><a href="/docs/">All docs</a>'
-        '<a href="/releases/">Releases</a><a href="/#download">Download</a></nav>'
+        '<a href="/changelog/">Changelog</a><a href="/#download">Download</a></nav>'
         "</header>\n"
     ) % (MARK_SVG, switch, search)
 
@@ -873,7 +873,7 @@ def footer(site, notes=(), product=None):
     return (
         '<footer class="d-foot"><div class="d-foot-in">'
         '<p><a class="d-foot-brand" href="/">%s<span>ncode</span></a> %s · developer preview</p>'
-        '<p class="d-foot-links"><a href="/docs/">Docs</a><a href="/releases/">Releases</a>'
+        '<p class="d-foot-links"><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a>'
         '<a href="%s">CLI source</a><a href="https://llmotions.com/">LLMotions</a></p>%s'
         "</div></footer>\n"
     ) % (MARK_SVG, esc(version), esc(site.name("cli_repo", "https://github.com/")), extra)
@@ -993,14 +993,27 @@ def render_hub(site, sets):
 
 def render_releases(site, doc):
     return "".join([
-        head(site, "ncode releases", "Every ncode release, newest first, with the SHA-256 of each download.",
-             "/releases/", kind="website"),
+        head(site, "ncode changelog", "Every ncode version, newest first: what changed, with the SHA-256 of "
+             "each download.", "/changelog/", kind="website"),
         '<body class="d d-relpage">\n', topbar(site),
         '<div class="d-shell d-shell-wide"><main id="main" class="d-main" tabindex="-1">'
-        '<article class="d-article"><p class="d-crumb"><a href="/docs/">ncode</a></p><h1>Releases</h1>\n',
+        '<article class="d-article"><p class="d-crumb"><a href="/docs/">ncode</a></p><h1>Changelog</h1>\n',
         "\n".join(doc.parts), "</article></main>", toc(doc.headings), "</div>\n",
         footer(site), "</body>\n</html>\n",
     ])
+
+
+def render_releases_redirect():
+    """/releases/ was the changelog's first address; old links (and their #version anchors) land on
+    /changelog/."""
+    return (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<title>ncode changelog</title>\n<meta name="robots" content="noindex">\n'
+        '<link rel="canonical" href="%(site)s/changelog/">\n'
+        '<meta http-equiv="refresh" content="0; url=/changelog/">\n'
+        "<script>location.replace('/changelog/' + location.hash)</script>\n</head>\n"
+        '<body><p>The releases page is now the <a href="/changelog/">changelog</a>.</p></body>\n</html>\n'
+    ) % {"site": SITE_URL}
 
 
 def search_index(product, pages):
@@ -1291,7 +1304,7 @@ def handwritten_files(site):
         if not path.is_file() or path.name == ".DS_Store":
             continue
         relpath = path.relative_to(site).as_posix()
-        if relpath.split("/", 1)[0] in ("docs", "releases", "downloads") or generated_copy(relpath):
+        if relpath.split("/", 1)[0] in ("docs", "releases", "changelog", "downloads") or generated_copy(relpath):
             continue
         out[relpath] = path.read_bytes()
     return out
@@ -1404,12 +1417,14 @@ def build(content, site, assets_src, draft, rep):
         src = Source()
         src.extend(lines, label, 1)
         doc = render_markdown(preprocess(src, names, rep), rep, draft)
-        files["releases/index.html"] = render_releases(site_ctx, doc).encode("utf-8")
-        origin["releases/index.html"] = label
+        files["changelog/index.html"] = render_releases(site_ctx, doc).encode("utf-8")
+        origin["changelog/index.html"] = label
+        files["releases/index.html"] = render_releases_redirect().encode("utf-8")
+        origin["releases/index.html"] = "the /releases/ redirect (tools/build_ncode.py)"
         release_placeholders = list(doc.placeholders)
     else:
         rep.error(rel(releases, ROOT), "missing")
-    urls = ["/", "/docs/", "/releases/"] + [p["url"] for p in all_pages]
+    urls = ["/", "/docs/", "/changelog/"] + [p["url"] for p in all_pages]
     files["sitemap.xml"] = sitemap(urls).encode("utf-8")
     files["robots.txt"] = ROBOTS.encode("utf-8")
     # hand-written pages carry ?v= stamps of the assets they load; keep them current
@@ -1429,7 +1444,7 @@ def drift(files, out, rep):
         path = out / relpath
         if not path.is_file() or path.read_bytes() != data:
             rep.error("code/" + relpath, "differs from a fresh build (run tools/build_ncode.py and commit)")
-    for top in ("docs", "releases"):
+    for top in ("docs", "releases", "changelog"):
         base = out / top
         for path in sorted(base.rglob("*")) if base.is_dir() else []:
             relpath = path.relative_to(out).as_posix()
@@ -1446,7 +1461,7 @@ def write(files, hand, out, site):
             target = out / relpath
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-    for top in ("docs", "releases"):
+    for top in ("docs", "releases", "changelog"):
         base = out / top
         for path in sorted(base.rglob("*"), reverse=True) if base.is_dir() else []:
             relpath = path.relative_to(out).as_posix()

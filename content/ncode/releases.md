@@ -1,3 +1,37 @@
+## 0.3.0 — 2026-10-22 {#v0-3-0}
+- cli: ncode-0.3.0-darwin-arm64.tar.gz sha256 c9f2bf13449efff838e9672515cc7623bd26293c5e14aa317af8600dfd0b4d82
+- desktop: ncode-0.3.0.dmg sha256 8604015c525bf54620abdc8a0fe634eb3a6c1eda96c69a688659f1d4d81d418b
+
+The Mac app and the command-line app now share one version number. This release comes from a review of both apps (85 findings): most of it makes everyday work safer and steadier, and it brings skills, a sandbox and a new start screen for the terminal.
+
+### What's new in the Mac app
+
+- **Safer Auto mode.** A command that loads a shell startup file (`bash --rcfile x.sh -c …`) or runs a project file named like a system tool (`./env`, `./bash`) now asks first instead of running as a "safe" command.
+- **Pause really pauses.** While a run is paused, the clock of its helper agents stops too, so a long pause no longer times them out and loses their work.
+- **Queued messages always start.** A message queued with Option+Enter starts when its turn ends, even if no window shows that conversation. It runs once, and it is never lost when a start fails or two windows are open.
+- **Edit & resend stops what the old turn started.** Swarms and workflows the edited turn launched are stopped with it, so they no longer keep working on the old instructions.
+- **Skills load.** Agents can load the skills you add for a project or for yourself. A skill never reads a file outside its project.
+- **`@` file mentions** in the message box, **review notes and Revert hunk** in Changes, a **context meter**, **language servers**, and **images** that agents can read.
+- **Commands take arguments** (`$1` to `$9`, with quotes), and there is an `/init` command.
+- **MCP prompts** from your MCP servers appear as slash commands.
+- **An opt-in sandbox.** Put `"sandbox": "workspace-write"` in a project's `{{project_dir}}/config.json` and the agents' commands run in the macOS sandbox. A run can also be given extra folders to read.
+- **Drafts stay put.** Typed text and pasted images stay with their own conversation when you switch.
+- **Many sessions at once.** A "Needs you" inbox and toasts show every conversation that waits for you. Approvals and questions wait until you answer, an answer cut short keeps its partial text, long transcripts load in pages, and many runs share one limit and cooldown per provider instead of tripping over each other's rate limits.
+- **Steadier long runs.** Saving progress no longer holds up approvals or Stop, and the app will not start while an ncode command-line session is using your data.
+
+### What's new in the command-line app
+
+- **A Home screen.** `ncode` now opens Home over your latest conversation: a map of your projects and their conversations, a searchable list to pick one up again, what needs you, and the month's spend against your budget. Esc continues the conversation; `--continue` (`-c`) skips Home.
+- **Answer workflow questions.** A workflow that asks you something can be answered from the question card, from the workflow commands and from `ncode -p`, which no longer waits forever.
+- **Closing the terminal keeps runs going.** Runs keep going without a screen until they finish or wait for you, then ncode exits cleanly.
+- **Custom commands and workflows in `/`.** The `/` list and `/help` show your custom commands and workflows.
+- **More for scripts.** `-p` takes `--image PATH` and `-o FILE`, follows the swarms and workflows a run launches, and reports a `reason` in `--json`. A command that starts no run ends at once.
+- **New commands.** `--add-dir DIR` and `/add-dir` let agents read another folder, `/btw` asks a follow-up about the last finished run, `ncode update` installs the newest version, and `ncode acp` lets editors such as Zed use ncode through the Agent Client Protocol.
+- **Skills, the sandbox and the safer Auto mode** of the Mac app, through the same engine.
+- **Fixes.** A queued prompt is never lost or started twice, pasted text survives a stash, a rewind answer goes to the message box that asked for it, and the saved message-box height and side-panel width apply at launch.
+
+Both apps read the same database as 0.2.2; no data format changed. This developer preview requires macOS 15 or later on Apple silicon. The Mac app is not notarized; follow the [first-launch guide](/docs/desktop/install/#first-launch). To update the command-line app, run `ncode update` or the one-line installer again; see [Install](/docs/cli/install/).
+
 ## CLI 0.2.2 — 2026-10-08 {#cli-v0-2-2}
 - cli: ncode-0.2.2-darwin-arm64.tar.gz sha256 9c18bcd46799903d4aeae417f810c872ef73cba8a9c4534d188005d3ab88162c
 

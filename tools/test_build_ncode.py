@@ -557,10 +557,21 @@ class Release(unittest.TestCase):
         self.assertEqual(info["version"], "0.1.0")
         self.assertEqual(info["cli"], ("ncode-0.1.0-darwin-arm64.tar.gz", self.SHA))
 
-    def test_releases_page(self):
-        html = Tree(self).build()[0]["releases/index.html"].decode()
+    def test_changelog_page(self):
+        files = Tree(self).build()[0]
+        html = files["changelog/index.html"].decode()
+        self.assertIn("<h1>Changelog</h1>", html)
         self.assertIn('<h2 id="v0-1-0">0.1.0 — 2026-10-XX', html)
         self.assertIn("The first developer preview of ncode.", html)
+        self.assertIn('<a href="/changelog/">Changelog</a>', html)
+
+    def test_releases_redirects_to_changelog(self):
+        files = Tree(self).build()[0]
+        html = files["releases/index.html"].decode()
+        self.assertIn('content="0; url=/changelog/"', html)
+        self.assertIn("location.replace('/changelog/' + location.hash)", html)
+        self.assertIn("<loc>https://code.llmotions.com/changelog/</loc>", files["sitemap.xml"].decode())
+        self.assertNotIn("/releases/", files["sitemap.xml"].decode())
 
 
 class Structure(unittest.TestCase):

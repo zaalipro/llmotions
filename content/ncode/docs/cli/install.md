@@ -129,7 +129,7 @@ curl -fLO https://code.llmotions.com/downloads/ncode-{{cli_version}}-darwin-arm6
 shasum -a 256 ncode-{{cli_version}}-darwin-arm64.tar.gz
 ```
 
-Compare the printed checksum with the one on the [releases page](/releases/); stop if they differ. Then unpack it and put it where the installer would:
+Compare the printed checksum with the one on the [changelog](/changelog/); stop if they differ. Then unpack it and put it where the installer would:
 
 ```sh
 tar -xzf ncode-{{cli_version}}-darwin-arm64.tar.gz
