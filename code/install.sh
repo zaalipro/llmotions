@@ -11,7 +11,7 @@
 #                        the ncode command, the swarmcode alias and an old share/swarmcode
 #   --yes                with --uninstall: do not ask (needed when there is no terminal)
 #   NCODE_PREFIX=/path   install under /path/share/ncode and /path/bin
-#   NCODE_VERSION        install another pinned version (the checksum below is for 0.3.0)
+#   NCODE_VERSION        install another pinned version (the checksum below is for 1.0.0)
 #   NCODE_TARBALL_URL    download the tarball from another URL (a mirror, or file:// for testing);
 #                        the pinned checksum is still enforced
 #   NCODE_TEST_SHA256    test suites only: replaces the pinned checksum
@@ -79,9 +79,9 @@ uninstall() {
 }
 
 main() {
-  VERSION="${NCODE_VERSION:-0.3.0}"
-  # The next line holds the SHA-256 of the 0.3.0 tarball, stamped by the release build.
-  SHA256="c9f2bf13449efff838e9672515cc7623bd26293c5e14aa317af8600dfd0b4d82"
+  VERSION="${NCODE_VERSION:-1.0.0}"
+  # The next line holds the SHA-256 of the 1.0.0 tarball, stamped by the release build.
+  SHA256="7ab64be74929f1a1277eaa881c9b6b38bade7ca662597d2868aec92a843377cb"
   if [ -n "${NCODE_TEST_SHA256:-}" ]; then
     SHA256="$NCODE_TEST_SHA256"
   fi

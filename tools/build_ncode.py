@@ -872,7 +872,7 @@ def footer(site, notes=(), product=None):
     extra = "".join('<p class="d-gen">%s</p>' % n for n in notes)
     return (
         '<footer class="d-foot"><div class="d-foot-in">'
-        '<p><a class="d-foot-brand" href="/">%s<span>ncode</span></a> %s · developer preview</p>'
+        '<p><a class="d-foot-brand" href="/">%s<span>ncode</span></a> %s</p>'
         '<p class="d-foot-links"><a href="/docs/">Docs</a><a href="/changelog/">Changelog</a>'
         '<a href="%s">CLI source</a><a href="https://llmotions.com/">LLMotions</a></p>%s'
         "</div></footer>\n"
