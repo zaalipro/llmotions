@@ -1,393 +1,470 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ncode: a coding harness for the Mac and the terminal</title>
-<meta name="description" content="ncode is a coding harness where every run, agent and operation is a process with its own progress bar. A native Mac app and a CLI on one engine. Bring your own key for any provider.">
+<meta name="description" content="ncode is a coding harness for the Mac and the terminal. Ask for a change and watch it happen: every run, agent and operation is a process with its own progress bar. Bring your own key.">
 <link rel="canonical" href="https://code.llmotions.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ncode">
 <meta property="og:title" content="ncode: a coding harness for the Mac and the terminal">
-<meta property="og:description" content="Every run, agent and operation is a process with its own progress bar. A native Mac app and a CLI on one engine.">
+<meta property="og:description" content="Ask for a change and watch it happen. A native Mac app and a terminal app on one engine and one local database.">
 <meta property="og:url" content="https://code.llmotions.com/">
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#ff6a1a">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/assets/brand/ncode-icon.svg?v=e073b97c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/llm.css?v=4c90c21c">
-<link rel="stylesheet" href="/assets/ncode.css?v=9c78d412">
-<noscript><style>.sc-tabs{display:none}.sc.is-tabbed{display:block}.sc-panel[hidden]{display:block}.sc.is-tabbed .sc-h{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}</style></noscript>
-<script src="/assets/ncode.js?v=548826e1" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/assets/ncode.css?v=c2a75cb9">
+<script src="/assets/ncode.js?v=26ad3805" defer></script>
 </head>
-<body class="nc">
-<a class="nc-skip" href="#main">Skip to content</a>
-<div class="nc-progress" aria-hidden="true"><span></span></div>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<nav class="nc-nav" aria-label="ncode">
-    <a class="nc-lock" href="/" aria-label="ncode home">
-        <svg class="nc-mark" viewBox="-30 0 520 520" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"><path d="M313.1 41.3 A223.5 223.5 0 1 0 365.1 455.5"/><path d="M131.9 303.9 L124.5 353.9"/><path d="M201.2 265.1 L182.0 393.9"/><path d="M276.8 218.5 L268.2 275.5"/><path d="M254.9 367.5 L247.5 416.5"/><path d="M351.7 173.4 L317.3 404.2"/><path d="M424.7 117.9 L387.3 367.7"/></g><circle cx="259.3" cy="319.4" r="22.5" fill="currentColor"/></svg>
-        <span>ncode</span>
-    </a>
-    <ul class="nc-links">
-        <li><a href="#faces">Two faces</a></li>
-        <li><a href="#modes">Modes</a></li>
-        <li><a href="#run">How a run works</a></li>
-        <li><a href="/docs/">Docs</a></li>
-    </ul>
-    <a class="nc-cta" href="#download">Get ncode</a>
-</nav>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="ncode home">
+        <svg class="brand-mark" viewBox="-30 0 520 520" width="24" height="24" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round">
+            <path d="M313.1 41.3 A223.5 223.5 0 1 0 365.1 455.5"/>
+            <path d="M131.9 303.9 L124.5 353.9"/>
+            <path d="M201.2 265.1 L182.0 393.9"/>
+            <path d="M276.8 218.5 L268.2 275.5"/>
+            <path d="M254.9 367.5 L247.5 416.5"/>
+            <path d="M351.7 173.4 L317.3 404.2"/>
+            <path d="M424.7 117.9 L387.3 367.7"/>
+          </g>
+          <circle cx="259.3" cy="319.4" r="22.5" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">ncode</span>
+      </a>
 
-<main id="main">
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#vision">Vision</a></li>
+          <li><a href="#runs">Runs</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
+        </ul>
+      </nav>
 
-<!-- ═══ hero: the run card is the one moving thing on the page ═══ -->
-<section class="nc-hero" aria-labelledby="hero-h">
-    <div class="nc-hero-text">
-        <h1 id="hero-h">
-            <span class="nc-word"><svg class="nc-mark" viewBox="-30 0 520 520" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"><path d="M313.1 41.3 A223.5 223.5 0 1 0 365.1 455.5"/><path d="M131.9 303.9 L124.5 353.9"/><path d="M201.2 265.1 L182.0 393.9"/><path d="M276.8 218.5 L268.2 275.5"/><path d="M254.9 367.5 L247.5 416.5"/><path d="M351.7 173.4 L317.3 404.2"/><path d="M424.7 117.9 L387.3 367.7"/></g><circle cx="259.3" cy="319.4" r="22.5" fill="currentColor"/></svg>ncode</span>
-            <span class="nc-claim">A coding harness where every run, agent and operation is a process, and everything has a progress bar.</span>
-        </h1>
-        <p class="nc-sub">Ask for a change and watch it happen. Agents split the work, every tool call runs on its own, and nothing writes to your project beyond the approval mode you picked. One engine, as a native Mac app and as a full-screen terminal session.</p>
-        <p class="nc-actions">
-            <a class="nc-btn nc-btn-ember" href="#download">Download for Mac</a>
-            <a class="nc-btn" href="#install">Install the CLI</a>
+      <a class="btn btn-black nav-cta" href="#get-ncode">Download</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="hero-stage">
+        <div class="hero-poster-head" aria-label="ncode version 1.0.0, first stable release">
+          <span class="hero-version" aria-hidden="true">ncode 1.0.0</span>
+          <span class="hero-release-note">The first stable release, for the Mac and the terminal.</span>
+        </div>
+
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-title">
+            Ask for a change.<br>Watch it happen.
+          </h1>
+
+          <p class="hero-lead">
+            ncode is a coding harness for your Mac and the terminal. Every run, agent, and operation is a process with its own progress bar. Both apps share one engine and one local database.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-black btn-large" href="/downloads/ncode-1.0.0.dmg">Download for Mac</a>
+            <div class="cmd-box" role="group" aria-label="Install terminal app">
+              <code id="hero-cmd" class="cmd-text">curl -fsSL https://code.llmotions.com/install.sh | sh</code>
+              <button type="button" class="btn-copy" data-copy="hero-cmd">Copy</button>
+            </div>
+          </div>
+
+          <p class="hero-meta">
+            macOS 15 or later on Apple silicon. Bring your own key for Anthropic or any OpenAI-compatible endpoint.
+          </p>
+        </div>
+
+        <div class="hero-wall" role="region" tabindex="0" aria-label="Three ncode captures: a five-worker swarm, a research workflow pipeline, and a split view">
+          <figure class="wall-win wall-swarm">
+            <img
+              src="/assets/shots/v1/swarm-five-workers-live.webp"
+              width="2400"
+              height="1500"
+              alt="ncode workspace showing a Lead agent coordinating five parallel workers joined by dashed tree connectors with live orange progress bars"
+              fetchpriority="high">
+          </figure>
+
+          <figure class="wall-win wall-cockpit">
+            <img
+              src="/assets/shots/v1/cockpit-research-pipeline.webp"
+              width="2400"
+              height="1500"
+              alt="Workflows cockpit showing two live runs and the research-2 pipeline across Sweep, Read, and Synthesize phases"
+              fetchpriority="high">
+          </figure>
+
+          <figure class="wall-win wall-split">
+            <img
+              src="/assets/shots/v1/split-view.webp"
+              width="2400"
+              height="1500"
+              alt="One conversation split in two with the main transcript above, a swarm approval below, and the agents pane on the right"
+              fetchpriority="high">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="vision" class="vision" aria-labelledby="vision-title">
+      <div class="vision-header">
+        <h2 id="vision-title" class="vision-heading">
+          Every run, agent, and operation is a process. Everything has a progress bar.
+        </h2>
+        <p class="vision-sub">
+          Built to show you what the model is doing, wait when it needs you, run several jobs at once, and keep everything on your machine.
         </p>
-        <p class="nc-fine">Developer preview for macOS 15 or later on Apple silicon. Bring your own key for any provider you choose.</p>
-    </div>
+      </div>
 
-    <figure class="nc-run" aria-labelledby="run-cap">
-        <div class="rc" data-live>
-            <div class="rc-head">
-                <span class="rc-kind">⋔</span>
-                <span class="rc-title">swarm review changes</span>
-                <span class="rc-found">1 of 4 in</span>
-                <span class="rc-clock" data-clock="975">16:15</span>
-            </div>
-            <ol class="rc-tree">
-                <li class="rc-row rc-lead" style="--p:.13;--d:5">
-                    <span class="rc-glyph">◌</span><span class="rc-name">Lead</span>
-                    <span class="rc-doing">waiting for 2</span><span class="rc-n">4/30</span>
-                    <span class="rc-bar"><i></i></span>
-                </li>
-                <li class="rc-row rc-ok" style="--p:1;--d:1;--lane:var(--teal)">
-                    <span class="rc-glyph">✓</span><span class="rc-name">TS removal</span>
-                    <span class="rc-doing">done</span><span class="rc-n">8:34</span>
-                    <span class="rc-bar"><i></i></span>
-                </li>
-                <li class="rc-row" style="--p:.7;--d:2;--lane:var(--violet)">
-                    <span class="rc-glyph" data-spin>◒</span><span class="rc-name">Docs accuracy</span>
-                    <span class="rc-doing">checking app data</span><span class="rc-n">21/30</span>
-                    <span class="rc-bar"><i></i></span>
-                </li>
-                <li class="rc-row rc-quiet" style="--p:.45;--d:3;--lane:var(--gold)">
-                    <span class="rc-glyph" data-spin>◒</span><span class="rc-name">Strategy fit</span>
-                    <span class="rc-doing">weighing 2 plans</span><span class="rc-n rc-warn">quiet 1m</span>
-                    <span class="rc-bar"><i></i></span>
-                </li>
-                <li class="rc-row rc-err" style="--p:1;--d:4;--lane:var(--pink)">
-                    <span class="rc-glyph">✗</span><span class="rc-name">Build check</span>
-                    <span class="rc-doing">turn limit</span><span class="rc-n">30/30</span>
-                    <span class="rc-bar"><i></i></span>
-                </li>
-            </ol>
-            <p class="rc-said"><span class="rc-said-who">TS removal</span> Deleting ailogic_typescript/ is safe: nothing in lib/ or assets/ imports it.</p>
+      <div class="vision-rows">
+        <article class="vision-row">
+          <div class="vision-text">
+            <h3 class="vision-statement statement-orange">It shows you the whole tree.</h3>
+            <p class="vision-body">
+              Every run is a small tree of processes: run, agents, and operations. Each tool call is its own operation with its own progress bar, while each agent tracks token and op counts. Stop a run and everything under it stops with it.
+            </p>
+          </div>
+          <figure class="vision-crop crop-tree">
+            <img
+              src="/assets/shots/v1/crop-tree.webp"
+              width="590"
+              height="830"
+              loading="lazy"
+              alt="The agents pane of a running swarm: the Lead card and the workers accounts, tickets and automations, each with its own orange progress bar, token count and op count, joined by dashed tree connectors">
+          </figure>
+        </article>
+
+        <article class="vision-row vision-row-flip">
+          <div class="vision-text">
+            <h3 class="vision-statement statement-white">It waits for you, never on a timer.</h3>
+            <p class="vision-body">
+              Approvals and questions wait in the transcript until you answer; they never expire. A Needs you inbox lists everything that waits across every project, and you can steer a running turn by typing.
+            </p>
+          </div>
+          <figure class="vision-crop crop-approval">
+            <img
+              src="/assets/shots/v1/crop-approval.webp"
+              width="1170"
+              height="550"
+              loading="lazy"
+              alt="A swarm waiting at an approval card for the command mix test, with the buttons Approve, Deny, Deny and stop, and Allow all run_command this run">
+          </figure>
+        </article>
+
+        <article class="vision-row">
+          <div class="vision-text">
+            <h3 class="vision-statement statement-orange">Many agents at once. Or phases in order.</h3>
+            <p class="vision-body">
+              Run plain chat turns, parallel swarms, and workflows written in advance side by side. In a demo session, the architecture-review workflow ran 36 agents in four phases (Hunt, Cross-cut, Verify and Report) and finished in 30:51 with 20 confirmed findings across 8 subsystems. A run can be replayed from its journal.
+            </p>
+          </div>
+          <figure class="vision-crop crop-phases">
+            <img
+              src="/assets/shots/v1/crop-phases.webp"
+              width="1160"
+              height="875"
+              loading="lazy"
+              alt="The architecture-review workflow 24 minutes in: Hunt with 8 agents done, Cross-cut with 2 done, Verify with 13 agents drawn as green and orange squares, Report pending">
+          </figure>
+        </article>
+
+        <article class="vision-row vision-row-flip">
+          <div class="vision-text">
+            <h3 class="vision-statement statement-white">Yours, local, and reversible.</h3>
+            <p class="vision-body">
+              All data stays in a local database on your Mac. The native Mac app and terminal app share one engine and database, so a conversation started in one is waiting in the other. Bring your own key, choose Read-only, Auto, or Full access, and rewind a file or a whole turn from saved copies.
+            </p>
+          </div>
+          <figure class="vision-crop crop-modes">
+            <img
+              src="/assets/shots/v1/crop-modes.webp"
+              width="750"
+              height="370"
+              loading="lazy"
+              alt="The approval-mode menu over the message box: Read-only, Auto and Full access">
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section id="runs" class="runs-section" aria-labelledby="runs-title">
+      <div class="runs-intro">
+        <div class="runs-intro-grid">
+          <div class="runs-intro-copy">
+            <h2 id="runs-title" class="runs-heading">
+              Nine ways to run, side by side.
+            </h2>
+            <p class="runs-lead">
+              A plain chat turn, a swarm with five workers, a judged consensus plan, and a workflow can all run side by side in your workspace. The Workflows cockpit keeps every live phase board, agent panel, script, and replay journal together.
+            </p>
+          </div>
+
+          <figure class="runs-cockpit-frame">
+            <img
+              class="only-wide"
+              src="/assets/shots/v1/cockpit-three-live.webp"
+              width="2400"
+              height="1500"
+              loading="lazy"
+              alt="Workflows cockpit showing three live workflows simultaneously with a phase board and six active Hunt agents">
+            <img
+              class="only-narrow"
+              src="/assets/shots/v1/crop-cockpit.webp"
+              width="1200"
+              height="960"
+              loading="lazy"
+              alt="The pipeline of the architecture-review workflow in its Hunt phase, a panel of six agents running">
+          </figure>
         </div>
-        <figcaption id="run-cap">A swarm reviewing changes: the Lead waits on its reviewers, one is done, one ran out of turns. Rows from the CLI's side panel.</figcaption>
-    </figure>
-</section>
 
-<!-- ═══ one engine, two faces: the same run, drawn by each product ═══ -->
-<section id="faces" class="nc-sec nc-faces" aria-labelledby="faces-h">
-    <header class="nc-head">
-        <h2 id="faces-h">One engine, two faces</h2>
-        <p>The Mac app and the CLI run the same engine on the same local database, so a conversation started in one is waiting in the other. They take turns with that database: quit one before you open the other.</p>
-    </header>
+        <div class="strip-index-wrap">
+          <nav class="strip-index" aria-label="Jump to run type">
+            <a href="#run-chat" aria-current="true">Chat</a>
+            <a href="#run-swarm">Swarm</a>
+            <a href="#run-workflow">Workflows</a>
+            <a href="#run-consensus">Consensus</a>
+            <a href="#run-plan">Plan</a>
+            <a href="#run-goal">Goal</a>
+            <a href="#run-ultra">Ultra</a>
+            <a href="#run-research">Deep research</a>
+            <a href="#run-scheduled">Scheduled</a>
+          </nav>
+        </div>
+      </div>
 
-    <div class="nc-split">
-        <article class="face" aria-labelledby="face-app">
-            <h3 id="face-app">ncode for Mac</h3>
-            <p class="face-lede">A native window that draws a run as it happens: the transcript on one side, the agents working on the other.</p>
-            <figure class="face-shot">
-                <a href="/assets/shots/desktop/overview-window.webp" data-zoom="1760"><img src="/assets/shots/desktop/overview-window-1200.webp" srcset="/assets/shots/desktop/overview-window-1200.webp 1200w, /assets/shots/desktop/overview-window.webp 1760w" sizes="(min-width: 1101px) 600px, calc(100vw - 40px)" width="600" height="375" loading="eager" decoding="async" alt="The ncode window during a swarm on the ailogic project: on the left the swarm's run card with its prompt, running with 1 of 4 sub-agents done, 62 ops and the first sub-agent's report; on the right the agents pane's tree, the Lead waiting above four sub-agents, one done and three with partly filled bars."></a>
-                <figcaption>A real capture: a swarm adding edge-case tests, one sub-agent per module.</figcaption>
+      <div class="filmstrip-band">
+        <div class="filmstrip-bar">
+          <p class="filmstrip-hint">Nine kinds of run. Each picture opens the full window.</p>
+          <div class="filmstrip-controls">
+            <span class="filmstrip-counter" aria-live="polite">1 / 9</span>
+            <button type="button" class="btn-step" data-step="-1" aria-label="Previous run type" disabled>Prev</button>
+            <button type="button" class="btn-step" data-step="1" aria-label="Next run type">Next</button>
+          </div>
+        </div>
+
+        <div id="filmstrip" class="filmstrip" tabindex="0" role="region" aria-label="Kinds of runs film strip">
+          <article id="run-chat" class="film-card" data-card-index="0">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/chat-flow-turn.webp" aria-label="Open the full window: Chat">
+                <img
+                  src="/assets/shots/v1/crop-chat.webp"
+                  width="1200"
+                  height="960"
+                  loading="lazy"
+                  alt="A plain chat turn drawn as text: the question in a small bubble, the line Worked for 5m 39s, 99 ops, then the answer as prose with a pipeline diagram">
+              </a>
             </figure>
-            <ul class="face-facts">
-                <li>The agents pane shows every agent as a card with its own bar, a timeline of what each one did, and the files the run changed.</li>
-                <li>Approve, Deny, Deny &amp; stop or Always allow, answered right in the transcript.</li>
-                <li>A side chat beside any run (<kbd>⌘⇧S</kbd>) and a file finder over the project (<kbd>⌘P</kbd>).</li>
-                <li>Close the window and runs keep going; the menu bar icon brings it back. Scheduled tasks fire from the app.</li>
-            </ul>
-        </article>
-
-        <article class="face" aria-labelledby="face-cli">
-            <h3 id="face-cli">ncode in the terminal</h3>
-            <p class="face-lede">A full-screen session with the same runs, the same agents and the same approvals, kept to the keyboard.</p>
-            <!-- phase-2 slot: replace this drawing with a capture under /assets/shots/cli/ once the seeded capture exists -->
-            <div class="tty" role="img" aria-label="The ncode terminal session on the same swarm: the Lead waiting above four sub-agents, ratelimiter-edge done and three thinking, one of four reports in, and the key hints for agents, needs you and the side panel.">
-<pre><span class="t-ac">●</span> <b>ailogic</b>   <span class="t-sw">⋔</span> <span class="t-tm">add edge case tests</span> <span class="t-ac">●</span> <span class="t-tm">1:11</span>
-
- <span class="t-sw">⋔</span> <b class="t-sw">Lead</b>                         <span class="t-tm">waiting for 3</span>
-   <span class="t-tf">├</span> <span class="t-ok">✓</span> <span class="t-l1">ratelimiter-edge</span>  <span class="t-ok">done</span>      All 14 tests pass…
-   <span class="t-tf">├</span> ◒ <span class="t-l2">templates-edge</span>    <span class="t-tm">thinking</span>
-   <span class="t-tf">├</span> ◒ <span class="t-l3">macros-edge</span>       <span class="t-tm">thinking</span>
-   <span class="t-tf">╰</span> ◒ <span class="t-l4">coreerror-edge</span>    <span class="t-tm">thinking</span>
-
- <span class="t-tm">found</span>           <span class="t-tm">1 of 4 in</span> <span class="t-tf">· 1 file changed</span>
- <span class="t-sw">⋔</span> <span class="t-l1">▄▄▄▄▄▄▄▄</span> <span class="t-l2">▄▄▄▄</span><span class="t-tf">▁▁▁▁</span> <span class="t-l3">▄▄▄</span><span class="t-tf">▁▁▁▁▁</span> <span class="t-l4">▄▄</span><span class="t-tf">▁▁▁▁▁▁</span>
-
- <span class="t-ac">▌</span><span class="t-tf">                                             </span>
- <b class="t-tm">^F</b> <span class="t-tf">agents</span>  <b class="t-tm">^N</b> <span class="t-tf">needs you</span>  <b class="t-tm">^B</b> <span class="t-tf">panel</span></pre>
+            <div class="film-meta">
+              <h3 class="film-name">Chat</h3>
+              <p class="film-desc">A plain turn is drawn as text: your question, one state line while it works, then the answer.</p>
             </div>
-            <ul class="face-facts">
-                <li>A side panel of agents sorted by what needs you (<kbd>Ctrl</kbd>+<kbd>B</kbd>), and a hint letter to jump into any one of them (<kbd>Ctrl</kbd>+<kbd>F</kbd>).</li>
-                <li>Approvals by one letter: <kbd>y</kbd> once, <kbd>Y</kbd> for this run, <kbd>A</kbd> always for this command family.</li>
-                <li>Keep typing while a run works: a message steers the running turn or waits in the queue.</li>
-                <li><code>ncode -p "run the tests and fix what fails" --json</code> runs one turn without the full screen, for scripts.</li>
-            </ul>
-        </article>
-    </div>
-</section>
+          </article>
 
-<!-- ═══ modes: the composer's own menu, with the code's own hints ═══ -->
-<section id="modes" class="nc-sec nc-modes" aria-labelledby="modes-h">
-    <header class="nc-head">
-        <h2 id="modes-h">Six ways to send a message</h2>
-        <p>The composer carries a mode. It decides what the next message starts: a turn that edits, a read-only plan, a goal, a workflow or a judged plan. <kbd>Shift</kbd>+<kbd>Tab</kbd> flips between Build and Plan in the app, and a slash command that names a mode selects it.</p>
-    </header>
-    <figure class="face-shot nc-composer-shot">
-        <a href="/assets/shots/desktop/composer-mode-menu.webp" data-zoom="1760"><img src="/assets/shots/desktop/composer-mode-menu.webp" width="880" height="458" loading="lazy" decoding="async" alt="The real ncode composer with its mode menu open, listing Build, Plan, Goal, Ultra, Workflow and Consensus with their hints, and the model chip set to claude-sonnet-5 at Medium effort."></a>
-    </figure>
-</section>
+          <article id="run-swarm" class="film-card" data-card-index="1">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/swarm-five-workers-done.webp" aria-label="Open the full window: Swarm">
+                <img
+                  src="/assets/shots/v1/crop-swarm.webp"
+                  width="1200"
+                  height="960"
+                  loading="lazy"
+                  alt="A swarm near its end: the Lead card and the workers accounts, tickets and automations, each finished with a green bar, a token count and an op count">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Swarm</h3>
+              <p class="film-desc">A Lead splits the task and runs workers in parallel, then checks their work.</p>
+            </div>
+          </article>
 
-<!-- ═══ showcase: each mode caught running in the real app (shots: ~/.cache/ncode/demo/shots, QA OK) ═══ -->
-<section id="showcase" class="nc-sec nc-show" aria-labelledby="show-h">
-    <header class="nc-head">
-        <h2 id="show-h">See them run</h2>
-        <p>Real captures of the Mac app, all on one sandbox Elixir project with claude-sonnet-5 at Medium effort (a second model judges the consensus run). Pick a mode, then open its window to see it full size.</p>
-    </header>
-    <div class="sc is-tabbed" data-showcase>
-        <div class="sc-tabs" role="tablist" aria-label="Modes and run types">
-            <button type="button" role="tab" id="sc-t-swarm" aria-controls="sc-swarm" aria-selected="true" style="--lane: var(--teal)"><span class="sc-g" aria-hidden="true">⋔</span><b>Swarm</b><span class="sc-cmd">/swarm</span><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-consensus" tabindex="-1" aria-controls="sc-consensus" aria-selected="false" style="--lane: var(--gold)"><span class="sc-g" aria-hidden="true">⚖</span><b>Consensus</b><span class="sc-cmd">/consensus</span><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-plan" tabindex="-1" aria-controls="sc-plan" aria-selected="false" style="--lane: var(--ember-2)"><span class="sc-g" aria-hidden="true">▤</span><b>Plan</b><span class="sc-cmd">/plan</span><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-goal" tabindex="-1" aria-controls="sc-goal" aria-selected="false" style="--lane: var(--violet)"><span class="sc-g" aria-hidden="true">◎</span><b>Goal</b><span class="sc-cmd">/goal</span><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-ultra" tabindex="-1" aria-controls="sc-ultra" aria-selected="false" style="--lane: var(--pink)"><span class="sc-g" aria-hidden="true">⧉</span><b>Ultra</b><span class="sc-cmd">/ultra</span><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-workflow" tabindex="-1" aria-controls="sc-workflow" aria-selected="false" style="--lane: var(--sky)"><span class="sc-g" aria-hidden="true">⧉</span><b>Workflow</b><span class="sc-cmd">/workflow</span><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-research" tabindex="-1" aria-controls="sc-research" aria-selected="false" style="--lane: var(--cream)"><span class="sc-g" aria-hidden="true">◈</span><b>Research</b><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-approvals" tabindex="-1" aria-controls="sc-approvals" aria-selected="false" style="--lane: var(--gold)"><span class="sc-g" aria-hidden="true">?</span><b>Approvals</b><i aria-hidden="true"></i></button>
-            <button type="button" role="tab" id="sc-t-changes" tabindex="-1" aria-controls="sc-changes" aria-selected="false" style="--lane: var(--ok)"><span class="sc-g" aria-hidden="true">±</span><b>Changes</b><span class="sc-cmd">/rewind</span><i aria-hidden="true"></i></button>
+          <article id="run-workflow" class="film-card" data-card-index="2">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/workflow-done-pipeline.webp" aria-label="Open the full window: Workflows">
+                <img
+                  src="/assets/shots/v1/crop-workflows.webp"
+                  width="1200"
+                  height="960"
+                  loading="lazy"
+                  alt="The architecture-review workflow finished in 30:51 with 36 of 36 agents done: Hunt, Cross-cut, Verify and Report, every agent a green square">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Workflows</h3>
+              <p class="film-desc">Agents in a fixed order, written in advance. The same way every time, and a run can be replayed from its journal.</p>
+            </div>
+          </article>
+
+          <article id="run-consensus" class="film-card" data-card-index="3">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/consensus-judge-approved.webp" aria-label="Open the full window: Consensus">
+                <img
+                  src="/assets/shots/v1/crop-consensus.webp"
+                  width="1200"
+                  height="960"
+                  loading="lazy"
+                  alt="A consensus run: the judge approved the plan and a question card asks Implement it?, with the answers Implement, Plan only and Revise">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Consensus</h3>
+              <p class="film-desc">A planner writes a plan and a second model judges it before any code changes.</p>
+            </div>
+          </article>
+
+          <article id="run-plan" class="film-card" data-card-index="4">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/plan-approve.webp" aria-label="Open the full window: Plan">
+                <img
+                  src="/assets/shots/v1/crop-plan.webp"
+                  width="1200"
+                  height="960"
+                  loading="lazy"
+                  alt="A finished plan for SLA breach notifications with the actions Approve, Revise and Decline under it">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Plan</h3>
+              <p class="film-desc">Read-only; nothing changes until you approve, revise, or decline.</p>
+            </div>
+          </article>
+
+          <article id="run-goal" class="film-card" data-card-index="5">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/goal-approval.webp" aria-label="Open the full window: Goal">
+                <img
+                  src="/assets/shots/v1/crop-goal.webp"
+                  width="1200"
+                  height="960"
+                  loading="lazy"
+                  alt="A goal turn: the bar Pursuing goal over the work and an approval card for the command mix test">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Goal</h3>
+              <p class="film-desc">Something the conversation keeps working towards across turns.</p>
+            </div>
+          </article>
+
+          <article id="run-ultra" class="film-card" data-card-index="6">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/ultra-approval.webp" aria-label="Open the full window: Ultra">
+                <img
+                  src="/assets/shots/v1/crop-ultra.webp"
+                  width="1400"
+                  height="1120"
+                  loading="lazy"
+                  alt="An Ultra turn run by the Orchestrator, waiting for you at an approval card, with the Orchestrator card in the agents pane">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Ultra</h3>
+              <p class="film-desc">An Orchestrator takes on a big task as missions, with workers and a validator.</p>
+            </div>
+          </article>
+
+          <article id="run-research" class="film-card" data-card-index="7">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/research-done.webp" aria-label="Open the full window: Deep research">
+                <img
+                  src="/assets/shots/v1/crop-research.webp"
+                  width="1400"
+                  height="1120"
+                  loading="lazy"
+                  alt="A deep research done in 1m 54s: 1 round, 6 agents, 13 sources, a timeline of the round and the report with its contents">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Deep research</h3>
+              <p class="film-desc">A lead plans the angles, agents search and read in rounds, and a reporter writes an answer with its sources.</p>
+            </div>
+          </article>
+
+          <article id="run-scheduled" class="film-card" data-card-index="8">
+            <figure class="film-shot">
+              <a href="/assets/shots/v1/scheduled-calendar.webp" aria-label="Open the full window: Scheduled tasks">
+                <img
+                  src="/assets/shots/v1/crop-scheduled.webp"
+                  width="1400"
+                  height="1120"
+                  loading="lazy"
+                  alt="Scheduled tasks: a December 2026 calendar with dots per day and the tasks Nightly review and Morning triage">
+              </a>
+            </figure>
+            <div class="film-meta">
+              <h3 class="film-name">Scheduled tasks</h3>
+              <p class="film-desc">Any kind of run on a calendar: a morning triage, a nightly review, a Friday dependency audit.</p>
+            </div>
+          </article>
         </div>
-        <div class="sc-panels">
-            <div class="sc-panel" id="sc-swarm" style="--lane: var(--teal)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">⋔</span> Swarm</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/agents-grid.webp" data-zoom="1760"><img src="/assets/shots/desktop/agents-grid.webp" srcset="/assets/shots/desktop/agents-grid-1000.webp 1000w, /assets/shots/desktop/agents-grid.webp 1760w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="880" height="569" loading="lazy" decoding="async" alt="The agents pane in its grid layout: the Lead, waiting, with 0 of 4 sub-agents done, above four sub-agent cards, ratelimiter-edge, templates-edge, macros-edge and coreerror-edge, each active on claude-sonnet-5 with its own bar, cached and total tokens, tool icons and a Stop button."></a>
-                    <figcaption><span class="sc-now">Four sub-agents, one per module, add edge-case tests while the Lead waits; every card keeps its own bar, token count and Stop button.</span> <span class="sc-does"><code>/swarm</code> hands a task to a Lead that splits it, runs sub-agents side by side, then checks their work and reports back.</span> <a class="sc-doc" href="/docs/desktop/swarms/">Swarms guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-consensus" hidden style="--lane: var(--gold)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">⚖</span> Consensus</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/consensus-spine.webp" data-zoom="1272"><img src="/assets/shots/desktop/consensus-spine.webp" srcset="/assets/shots/desktop/consensus-spine-1000.webp 1000w, /assets/shots/desktop/consensus-spine.webp 1272w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="636" height="492" loading="lazy" decoding="async" alt="A consensus card in the spine layout: round 1 plan and verdict, round 2 revised plan and verdict, both REVISE with a pass or fail mark per check, then the gate, your go before anything is written, with Approve and Revise, and the implement step still waiting."></a>
-                    <figcaption><span class="sc-now">Two rounds on a webhook-retry plan: the judge marked every check and sent it back both times, so the run holds at the gate until you approve.</span> <span class="sc-does">A planner writes the plan and a second model judges it against the checks you pick; they take turns before any code changes.</span> <a class="sc-doc" href="/docs/desktop/consensus/">Consensus guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-plan" hidden style="--lane: var(--ember-2)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">▤</span> Plan</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/plans-gate.webp" data-zoom="1232"><img src="/assets/shots/desktop/plans-gate.webp" srcset="/assets/shots/desktop/plans-gate-1000.webp 1000w, /assets/shots/desktop/plans-gate.webp 1232w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="616" height="572" loading="lazy" decoding="async" alt="The foot of a finished Planner card: the plan's examples, a Verify step with mix test and mix format, two open questions, $0.0440 spent, and the Approve button's menu open, asking whether the Assistant or a Swarm implements the plan, beside Revise and Decline."></a>
-                    <figcaption><span class="sc-now">A finished plan for a pagination helper ends in open questions; Approve asks who builds it, the Assistant alone or a Swarm.</span> <span class="sc-does">In Plan mode the agent only reads and searches; nothing changes until you approve, revise or decline its plan.</span> <a class="sc-doc" href="/docs/desktop/plans/">Plans guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-goal" hidden style="--lane: var(--violet)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">◎</span> Goal</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/goal-stage.webp" data-zoom="1640"><img src="/assets/shots/desktop/goal-stage.webp" srcset="/assets/shots/desktop/goal-stage-1000.webp 1000w, /assets/shots/desktop/goal-stage.webp 1640w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="820" height="546" loading="lazy" decoding="async" alt="A finished goal run: the purple goal badge and its text, done after 2 minutes 5 seconds and 24 ops, the assistant's report of doctests added to all 7 public functions with 19 tests passed and 0 failures, the two changed files, $0.3010 spent, and the agents pane with the Goal above the Assistant, marked done."></a>
-                    <figcaption><span class="sc-now">The goal: a doctest on every public function in Ailogic.Core.Pagination and a passing test run. One turn met it in 2m 05s, 19 passed and 0 failures.</span> <span class="sc-does">Goal mode, or <code>/goal</code>, sets something the conversation keeps working towards across turns.</span> <a class="sc-doc" href="/docs/desktop/composer/#goals">Goals in the composer guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-ultra" hidden style="--lane: var(--pink)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">⧉</span> Ultra</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/ultra-stage.webp" data-zoom="1640"><img src="/assets/shots/desktop/ultra-stage.webp" srcset="/assets/shots/desktop/ultra-stage-1000.webp 1000w, /assets/shots/desktop/ultra-stage.webp 1640w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="820" height="546" loading="lazy" decoding="async" alt="An Ultra-mode conversation: the finished review-changes-2 card, a request to fan the review out as a workflow, the assistant's reply that it launched review-changes-3 with the phases Review, Verify and Report, the running review-changes-3 card, the composer with the pink Ultra mode button, and the agents pane with the Review panel of three agents, one done and two running, and Verify and Report pending."></a>
-                    <figcaption><span class="sc-now">Asked to fan a review out, the assistant launched the saved review-changes workflow with three lenses; its Review panel is running, one agent done.</span> <span class="sc-does">In Ultra mode the assistant takes on big requests by writing and running workflows itself, and reports back when they finish.</span> <a class="sc-doc" href="/docs/desktop/workflows/#ultra-mode">Ultra mode guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-workflow" hidden style="--lane: var(--sky)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">⧉</span> Workflow</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/workflows-stage.webp" data-zoom="1760"><img src="/assets/shots/desktop/workflows-stage.webp" srcset="/assets/shots/desktop/workflows-stage-1000.webp 1000w, /assets/shots/desktop/workflows-stage.webp 1760w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="880" height="428" loading="lazy" decoding="async" alt="The Workflows page: three runs of review-changes, the live one in Review, one done and one stopped, and the live run's pipeline: running, $0.7322 so far, a Review panel of three agents for correctness, security and maintainability, one done and two running, then Verify and Report pending."></a>
-                    <figcaption><span class="sc-now">The run the Ultra turn launched, on the Workflows page: review-changes-3 is in its Review phase, one agent each for correctness, security and maintainability, one done so far; Verify and Report come next.</span> <span class="sc-does">A workflow runs agents in a fixed order written in advance, such as review, verify each finding, then report, so it runs the same way every time. <code>/workflow</code> writes a new one from your message.</span> <a class="sc-doc" href="/docs/desktop/workflows/">Workflows guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-research" hidden style="--lane: var(--cream)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">◈</span> Deep research</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/research-stage.webp" data-zoom="1640"><img src="/assets/shots/desktop/research-stage.webp" srcset="/assets/shots/desktop/research-stage-1000.webp 1000w, /assets/shots/desktop/research-stage.webp 1640w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="820" height="546" loading="lazy" decoding="async" alt="The Deep research page mid-run at level Medium: the running chip row, a timeline with round 1's three notes done and round 2's three agents working, the counters of 2 of 2 rounds, 6 agents back and 19 sources, the banner Round 2 of 2, 0 of 3 agents back, and the round notes with round 2's agents still working."></a>
-                    <figcaption><span class="sc-now">A Medium research on Elixir rate-limiting libraries: round 1's three notes are in and round 2's three agents are still working, 19 sources so far.</span> <span class="sc-does">A lead plans the angles, worker agents search and read in rounds, and a reporter writes an answer with its sources.</span> <a class="sc-doc" href="/docs/desktop/research/">Deep research guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-approvals" hidden style="--lane: var(--gold)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">?</span> Approvals</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/quickstart-approval.webp" data-zoom="1504"><img src="/assets/shots/desktop/quickstart-approval.webp" srcset="/assets/shots/desktop/quickstart-approval-1000.webp 1000w, /assets/shots/desktop/quickstart-approval.webp 1504w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="752" height="462" loading="lazy" decoding="async" alt="A run card flagged needs your answer, waiting on the command mix test test/ailogic/rate_limiter_test.exs, with the buttons Approve, Deny, Deny and stop, and Always allow mix test."></a>
-                    <figcaption><span class="sc-now">A run stops before <code>mix test test/ailogic/rate_limiter_test.exs</code> and waits: Approve, Deny, Deny &amp; stop, or Always allow “mix test”.</span> <span class="sc-does">In Auto mode agents write and run safe commands on their own; anything else asks first, on a card in the transcript.</span> <a class="sc-doc" href="/docs/desktop/approvals/#answering-an-approval-card">Approvals guide</a></figcaption>
-                </figure>
-            </div>
-            <div class="sc-panel" id="sc-changes" hidden style="--lane: var(--ok)">
-                <h3 class="sc-h"><span class="sc-g" aria-hidden="true">±</span> Changes and rewind</h3>
-                <figure class="sc-fig">
-                    <a class="sc-stage" href="/assets/shots/desktop/agents-changes-2col.webp" data-zoom="1744"><img src="/assets/shots/desktop/agents-changes-2col.webp" srcset="/assets/shots/desktop/agents-changes-2col-1000.webp 1000w, /assets/shots/desktop/agents-changes-2col.webp 1744w" sizes="(min-width: 1101px) 835px, calc(100vw - 60px)" width="872" height="532" loading="lazy" decoding="async" alt="The Changes view of the agents pane, shown in two columns: all changes plus 171 minus 2, the lib tree open to delivery_worker.ex and webhooks.ex with the test folder folded, and beside it the diff of delivery_worker.ex with removed and added lines."></a>
-                    <figcaption><span class="sc-now">In the webhook-retry conversation, the Changes view lists what was touched, +171 −2, with one file's diff open (the pane is shown here in two columns).</span> <span class="sc-does">Every file is saved before an agent changes it, so one file or a whole turn can be put back from here or with <code>/rewind</code>.</span> <a class="sc-doc" href="/docs/desktop/rewind/">Rewind guide</a></figcaption>
-                </figure>
-            </div>
+      </div>
+    </section>
+
+    <section id="get-ncode" class="get-section" aria-labelledby="get-title">
+      <div class="get-grid">
+        <div class="get-head">
+          <h2 id="get-title" class="get-heading">Get ncode 1.0.0</h2>
+          <p class="get-req">Requires macOS 15 or later on Apple silicon. Mac app and terminal share one local engine and database.</p>
         </div>
-    </div>
-</section>
 
-<!-- ═══ how a run works: a real sequence, so it is numbered ═══ -->
-<section id="run" class="nc-sec nc-steps" aria-labelledby="run-h">
-    <header class="nc-head">
-        <h2 id="run-h">What happens when you send</h2>
-        <p>Every run is a small tree of processes. Stop it and everything under it stops with it.</p>
-    </header>
-    <div class="st-track" aria-hidden="true"><i style="--lane:var(--ember)"></i><i style="--lane:var(--teal)"></i><i style="--lane:var(--cream)"></i><i style="--lane:var(--violet)"></i></div>
-    <ol class="st-list">
-        <li style="--lane:var(--ember)">
-            <h3>It thinks</h3>
-            <p>The agent reads your message, the project's instructions (<code>AGENTS.md</code> and friends, once you trust the project) and the project's memory, and decides what to do.</p>
-        </li>
-        <li style="--lane:var(--teal)">
-            <h3>Each tool call is its own operation</h3>
-            <p>Reading a file, a search, a command, a web page: every call runs on its own with its own bar, and the agent thinks again when they return. Reads are always allowed; writes and commands follow your approval mode.</p>
-        </li>
-        <li style="--lane:var(--cream)">
-            <h3>A checkpoint before every write</h3>
-            <p>Right before an agent changes a file, ncode keeps a copy of it. <code>/rewind</code> puts your files back the way they were before an earlier turn.</p>
-        </li>
-        <li style="--lane:var(--violet)">
-            <h3>Big work fans out</h3>
-            <p>A Lead splits the task across sub-agents that run in parallel, each able to work in its own isolated copy of the project, then checks what came back and reports.</p>
-        </li>
-    </ol>
-</section>
+        <div class="get-ways">
+          <div id="download" class="get-mac">
+            <a class="btn btn-black btn-large" href="/downloads/ncode-1.0.0.dmg">Download for Mac</a>
+            <p class="get-note">
+              Not notarized yet, so first launch needs one confirmation in System Settings.
+              <a class="inline-link" href="/docs/desktop/install/#first-launch">Read the first-launch guide</a>.
+            </p>
+            <p class="get-sum">SHA-256 <code id="dmg-sha">b022c1a2ce7dc65d6e7dc069d5bb5c76442d33c2bb6d2eda10a75ae5716461a3</code></p>
+          </div>
 
-<!-- ═══ long work: the slash commands themselves are the vocabulary ═══ -->
-<section id="commands" class="nc-sec nc-cmds" aria-labelledby="cmds-h">
-    <header class="nc-head">
-        <h2 id="cmds-h">Built for work that takes a while</h2>
-        <p>Type <kbd>/</kbd> in the composer. These are the same in both faces.</p>
-    </header>
-    <dl class="cmd-list">
-        <div><dt><code>/swarm &lt;task&gt;</code></dt><dd>A Lead breaks the task down, hands the parts to sub-agents running in parallel, then verifies and reports.</dd></div>
-        <div><dt><code>/goal &lt;text&gt;</code></dt><dd>Sets a goal every agent keeps in mind, across runs, until it is achieved.</dd></div>
-        <div><dt><code>/plan &lt;task&gt;</code></dt><dd>Plans with read-only tools. Approve the plan and it becomes the prompt for the build.</dd></div>
-        <div><dt><code>/consensus</code></dt><dd>A planner and a judge take turns until the judge approves, against checks you choose: scope, edge cases, keeping changes minimal.</dd></div>
-        <div><dt><code>/workflow &lt;name&gt;</code></dt><dd>Runs a workflow: a deterministic program of phases, agents and panels. Every step it takes on the host is journaled, so a stopped run can resume. <code>/create-workflow</code> writes one with you.</dd></div>
-        <div><dt><code>/review</code></dt><dd>Reviews the uncommitted changes and reports problems.</dd></div>
-        <div><dt><code>/compact</code></dt><dd>Writes a summary the model carries forward: the goal, decisions, files touched, open threads. Nothing in the conversation is deleted.</dd></div>
-        <div><dt><code>/rewind</code></dt><dd>Restores files to how they were before an earlier turn.</dd></div>
-        <div><dt>Deep research</dt><dd>Runs in the background, from Fastest (one round of four agents) to Ultra (four rounds of ten), and ends in a written report.</dd></div>
-        <div><dt>Scheduled tasks</dt><dd>A chat, swarm or workflow once, daily, weekly, monthly or on a cron line. They fire from the Mac app.</dd></div>
-        <div><dt>MCP servers</dt><dd>Add stdio or HTTP servers and switch off the single tools you do not want an agent to see.</dd></div>
-    </dl>
-</section>
-
-<!-- ═══ keys and data ═══ -->
-<section id="keys" class="nc-sec nc-keys" aria-labelledby="keys-h">
-    <header class="nc-head">
-        <h2 id="keys-h">Your key, your Mac</h2>
-    </header>
-    <div class="keys-grid">
-        <div class="keys-col">
-            <h3>Bring your own model</h3>
-            <p>Add a key for Anthropic, or point ncode at any OpenAI-compatible endpoint: OpenAI, OpenRouter, DeepSeek, or a model on your own machine through Ollama or LM Studio. Pick a model for each role: the chat, sub-agents, the judge, research.</p>
-            <ul class="prov" aria-label="Endpoints ncode can use">
-                <li>Anthropic</li><li>OpenAI</li><li>OpenRouter</li><li>DeepSeek</li><li>Ollama</li><li>LM Studio</li><li>any OpenAI-compatible URL</li>
-            </ul>
-        </div>
-        <div class="keys-col">
-            <h3>Local first</h3>
-            <p>Conversations, runs, settings and keys live in one database on your Mac. There is no account to create. ncode talks to the providers, search engines and MCP servers you add.</p>
-        </div>
-        <div class="keys-col">
-            <h3>You set how far it goes</h3>
-            <p>A new project starts read-only. Trust it to allow edits. In auto, writes are allowed and safe commands run while other commands ask; a dangerous command asks even in full access. Commands run with a scrubbed environment by default.</p>
-        </div>
-    </div>
-</section>
-
-<!-- ═══ get it: the two installs, side by side ═══ -->
-<section id="get" class="nc-sec nc-get" aria-labelledby="get-h">
-    <header class="nc-head">
-        <h2 id="get-h">Get ncode</h2>
-        <p>The Mac app 0.3.0 and the CLI 0.3.0 are developer previews for macOS 15 or later on Apple silicon. Take either face, or both.</p>
-    </header>
-    <div class="get-grid">
-        <div id="download" class="get get-app">
-            <h3>The Mac app</h3>
-            <p><a class="nc-btn nc-btn-ember" href="/downloads/ncode-0.3.0.dmg">Download ncode-0.3.0.dmg</a></p>
-            <dl class="get-meta">
-                <div><dt>Needs</dt><dd>macOS 15 or later, Apple silicon</dd></div>
-                <div><dt>SHA-256</dt><dd><code class="get-sha" id="dmg-sha">8604015c525bf54620abdc8a0fe634eb3a6c1eda96c69a688659f1d4d81d418b</code></dd></div>
-            </dl>
-            <p class="get-note">This preview is not notarized, so macOS asks you to confirm the first launch in System Settings. <a href="/docs/desktop/install/#first-launch">How to open it</a></p>
-        </div>
-        <div id="install" class="get get-cli">
-            <h3>The CLI</h3>
-            <div class="get-line">
-                <code id="install-line">curl -fsSL https://code.llmotions.com/install.sh | sh</code>
-                <button type="button" class="nc-copy" data-copy="install-line" hidden>Copy</button>
+          <div id="install" class="get-cli">
+            <p class="get-cli-label">Or install the terminal app (<code>ncode</code>)</p>
+            <div class="cmd-box" role="group" aria-label="Install ncode terminal command">
+              <code id="footer-cmd" class="cmd-text">curl -fsSL https://code.llmotions.com/install.sh | sh</code>
+              <button type="button" class="btn-copy" data-copy="footer-cmd">Copy</button>
             </div>
-            <dl class="get-meta">
-                <div><dt>Needs</dt><dd>macOS 15 or later, Apple silicon</dd></div>
-                <div><dt>Installs</dt><dd>CLI 0.3.0</dd></div>
-                <div><dt>Update</dt><dd>run the same line again</dd></div>
-            </dl>
-            <p class="get-note">Run the installer, then open a project with <code>cd your-project &amp;&amp; ncode</code>. <a href="/docs/cli/install/">Install guide</a></p>
+            <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
+          </div>
         </div>
-    </div>
-    <p class="get-key">Either way, the first thing to do is add your key: <b>Settings → Providers &amp; models</b> in the app (<kbd>⌘</kbd>+<kbd>,</kbd>), or <code>ncode settings providers</code> in the terminal.</p>
-</section>
+      </div>
+    </section>
+  </main>
 
-<!-- ═══ docs ═══ -->
-<section class="nc-sec nc-docs" aria-labelledby="docs-h">
-    <h2 id="docs-h" class="nc-docs-h">Read the guides</h2>
-    <div class="docs-links">
-        <a class="docs-link" href="/docs/desktop/"><b>Mac app guide</b><span>Install, the window, runs and agents, workflows, settings.</span></a>
-        <a class="docs-link" href="/docs/cli/"><b>CLI guide</b><span>Install, the session screen, keys, headless runs, settings.</span></a>
-        <a class="docs-link" href="/changelog/"><b>Changelog</b><span>What changed in each version, with checksums.</span></a>
-    </div>
-</section>
-
-</main>
-
-<dialog class="nc-zoom" id="nc-zoom" aria-labelledby="nc-zoom-cap">
-    <div class="zm-bar">
-        <p id="nc-zoom-cap" class="zm-cap"></p>
-        <a class="zm-full" id="nc-zoom-full" href="#">Open the full image</a>
-        <button type="button" class="zm-x" id="nc-zoom-x" autofocus>Close</button>
-    </div>
-</dialog>
-
-
-<footer>
+  <footer class="site-footer">
     <div class="footer-inner">
-        <a href="https://llmotions.com/" class="logo logo-lockup" aria-label="LLMotions home">
-            <img class="logo-mark" src="/assets/brand/logo-transparent.png" alt="" width="24" height="28" loading="lazy" decoding="async" />
-            <span class="logo-word">LL<span>Motions</span></span>
-        </a>
-        <div class="f-links">
-            <a href="/docs/">Docs</a>
-            <a href="/changelog/">Changelog</a>
-            <a href="https://github.com/zaalipro/swarm-code-cli">CLI source</a>
-            <a href="https://llmotions.com/cympho.html">Cympho</a>
-            <a href="https://llmotions.com/cymphony.html">Cymphony</a>
-        </div>
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="-30 0 520 520" width="20" height="20" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round">
+            <path d="M313.1 41.3 A223.5 223.5 0 1 0 365.1 455.5"/>
+            <path d="M131.9 303.9 L124.5 353.9"/>
+            <path d="M201.2 265.1 L182.0 393.9"/>
+            <path d="M276.8 218.5 L268.2 275.5"/>
+            <path d="M254.9 367.5 L247.5 416.5"/>
+            <path d="M351.7 173.4 L317.3 404.2"/>
+            <path d="M424.7 117.9 L387.3 367.7"/>
+          </g>
+          <circle cx="259.3" cy="319.4" r="22.5" fill="currentColor"/>
+        </svg>
+        <span class="footer-name">ncode</span>
+        <span class="footer-ver">1.0.0</span>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="/docs/">Docs</a></li>
+        <li><a href="/changelog/">Changelog</a></li>
+        <li><a href="/docs/desktop/install/#first-launch">First-launch guide</a></li>
+        <li><a href="https://github.com/zaalipro/swarm-code-cli">CLI source</a></li>
+        <li><a href="https://llmotions.com/">LLMotions</a></li>
+      </ul>
     </div>
-    <div class="f-copy">© 2026 LLMotions. ncode 0.3.0 is a developer preview.</div>
-</footer>
+  </footer>
 </body>
 </html>
