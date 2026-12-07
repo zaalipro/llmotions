@@ -1,3 +1,31 @@
+## 1.0.0 — 2026-12-07 {#v1-0-0}
+- cli: ncode-1.0.0-darwin-arm64.tar.gz sha256 7ab64be74929f1a1277eaa881c9b6b38bade7ca662597d2868aec92a843377cb
+- desktop: ncode-1.0.0.dmg sha256 b022c1a2ce7dc65d6e7dc069d5bb5c76442d33c2bb6d2eda10a75ae5716461a3
+
+The first stable release. The Mac app and the command-line app leave the developer preview with one version number, 1.0.0, and everything built since 0.3.0: runs you can stop and trust, a calmer transcript, side chats in tabs and a split view.
+
+### What's new in the Mac app
+
+- **Talk is text, work is cards.** A plain chat turn now reads as prose on the page: your question in a small bubble, one state line while it works, then the answer. Swarms, goals, plans, workflows, consensus and research keep their cards.
+- **The Assistant card.** The plain turns of a conversation are one card in the agents pane, with one bar per turn, so a long chat no longer fills the pane with rows.
+- **Side chats in tabs, and a split.** Side chats sit in a dock under the agents view, each in its own tab. One run, or another conversation from the sidebar, opens in a split beside the chat.
+- **Stop stops first.** Stop ends the agents, the workflow and the background commands before anything else, so a stopped run no longer keeps working for seconds. Rewind and the edit tools report what they really did.
+- **An approval mode survives a restart.** A workflow launched read-only stays read-only after every approval and every resume.
+- **The effort level shown is the level sent.** The message box, the model choosers, Scheduled, Settings and Research show the reasoning level a request really carries, and every agent records the level it ran with.
+- **See what fills the context.** The context ring opens a panel that shows what takes up the model's window, part by part: the messages, the project's instructions, the system prompt and the tools.
+- **The Orchestrator.** A turn in Ultra mode is run by the Orchestrator, named and coloured as such in the transcript, the side chat and the agents pane.
+- **Delete a turn.** A finished turn can be deleted with everything it launched. The delete is permanent and asks first.
+- **Answer from the message box.** When a run waits on a question, plain text in the message box answers it, and a window opened later still shows the question.
+- **Small things.** The logo opens and closes the sidebar, the pane toolbar stays on one row, and tool calls from servers that stream them without a number no longer merge into one.
+
+### What's new in the command-line app
+
+- **The effort level shown is the level sent.** `/effort` and `/worker_effort` check the level against the model, the picker marks the level in use and the ones a model does not offer, and a model switch moves the level with it.
+- **Scheduled tasks and consensus follow the model.** A scheduled task offers the levels its model has, and the judge's and the implementer's levels are checked against their own models.
+- **The same engine as the Mac app.** Stop that stops first, an approval mode that survives a resume, tool calls kept apart, and an Ultra turn shown as the Orchestrator in the side panel.
+
+Both apps share one database. The first 1.0.0 app you open adds two columns to it; a 0.3.0 command-line app will then ask you to update. ncode 1.0.0 requires macOS 15 or later on Apple silicon. The Mac app is not notarized; follow the [first-launch guide](/docs/desktop/install/#first-launch). To update the command-line app, run `ncode update` or the one-line installer again; see [Install](/docs/cli/install/).
+
 ## 0.3.0 — 2026-10-22 {#v0-3-0}
 - cli: ncode-0.3.0-darwin-arm64.tar.gz sha256 c9f2bf13449efff838e9672515cc7623bd26293c5e14aa317af8600dfd0b4d82
 - desktop: ncode-0.3.0.dmg sha256 8604015c525bf54620abdc8a0fe634eb3a6c1eda96c69a688659f1d4d81d418b
