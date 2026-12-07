@@ -113,9 +113,9 @@ Any other option exits with code `2` and `{{cmd}}: unknown option '<x>'. Run wit
 
 {{product}} was called by another name before this release, and its command was `{{old_cmd}}`. The installer also writes `{{old_cmd}}` as an alias: it runs `{{cmd}}` with the same arguments and, in a terminal, prints a one-line note that the name has changed. Scripts that call `{{old_cmd}}` keep working; move them to `{{cmd}}` when you can, because the alias will be removed in a later release. The older `{{old_env_prefix}}…` environment variables are still read too (see [Environment variables](/docs/cli/env/)).
 
-## Developer preview: why it opens without a warning {#developer-preview}
+## Not notarized: why it opens without a warning {#not-notarized}
 
-{{product}} {{cli_version}} is a developer preview. It is not notarized by Apple, because notarizing needs a paid Apple Developer ID, which {{product}} does not have yet.
+{{product}} {{cli_version}} is not notarized by Apple, because notarizing needs a paid Apple Developer ID, which {{product}} does not have yet.
 
 macOS checks an unnotarized program when it carries a *quarantine* mark, which browsers and Mail add to everything they download. `curl` adds no such mark, so a release installed by the one-line installer starts without a Gatekeeper prompt. As a precaution the installer also removes any quarantine mark from the release it installs. A release you download with a browser and unpack yourself is quarantined, and macOS refuses to run its programs until the mark is removed (see the manual install below).
 

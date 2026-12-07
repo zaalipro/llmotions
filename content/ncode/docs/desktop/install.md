@@ -3,7 +3,7 @@ title: Install on macOS
 description: Download the ncode disk image, check it, move the app to Applications and open it for the first time on macOS 15 or later.
 ---
 
-{{product}} {{version}} is a developer preview. It runs on a Mac with {{arch}} and macOS {{min_macos}} or later. Installing takes a few minutes; the only unusual step is the first launch, because the app is not yet notarized by Apple.
+{{product}} {{version}} runs on a Mac with {{arch}} and macOS {{min_macos}} or later. Installing takes a few minutes; the only unusual step is the first launch, because the app is not yet notarized by Apple.
 
 ## Download
 
