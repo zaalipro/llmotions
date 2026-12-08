@@ -13,7 +13,7 @@ The **Agents** view shows one card per agent: its name and task, its status (run
 - **Grid** lays the same cards side by side, which is easier to scan when many agents run at once.
 - **Full cards** show everything; **Compact cards** show one line per agent.
 
-![The Agents view as a Tree with Compact cards during a swarm: the Lead (claude-sonnet-5, 1/4 sub-agents, 458.0k tokens, waiting for sub-agents) above four sub-agents, one done and three with partly filled bars, each with its tokens and operations.](/assets/shots/desktop/agents-tree.webp)
+![The Agents view as a Tree with Compact cards during a swarm: the Lead (0/5 sub-agents, 944.4k tokens) above the workers accounts, tickets, automations, webhooks and knowledge, each with a partly filled bar, its tokens and its operations, joined by dashed connectors.](/assets/shots/v1/docs-agents-tree.webp)
 ![The same swarm in the Grid layout: the Lead and four sub-agent cards side by side, all active on claude-sonnet-5, each with a progress bar, cached and total tokens, a status line and a Stop button.](/assets/shots/desktop/agents-grid.webp)
 
 Everything that waits for you (an approval, a question) is marked on its agent and in the transcript.

@@ -5,7 +5,7 @@ description: ncode is a native Mac app where AI agents read, write and run code 
 
 {{product}} is a coding assistant that lives in a window on your Mac. You open a project folder, say what you want, and agents read the code, edit files and run commands to get it done. Nothing is hidden: every run, every agent and every step it takes appears on screen with its own progress bar, and you approve what matters before it happens.
 
-![The ncode window in Carbon dark: a swarm running on the ailogic project, with the swarm card, its prompt and one sub-agent's report in the transcript, and the agents pane showing the Lead above four sub-agent cards with progress bars, one of them done.](/assets/shots/desktop/overview-window.webp)
+![The ncode window in Carbon dark: a swarm running on the ailogic project, with the swarm card and its prompt in the transcript, seven conversations in the sidebar, and the agents pane showing the Lead above five worker cards, each with its own progress bar.](/assets/shots/v1/swarm-five-workers-live.webp)
 
 ## What you can do with it
 

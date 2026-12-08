@@ -57,7 +57,7 @@ Explain how this project is organised and where the entry point is.
 
 Press [[Return]] to send ([[Shift]]+[[Return]] adds a new line). The answer streams into the transcript, and the agents pane on the right shows each tool call as it happens.
 
-![The start screen of a new conversation in the ailogic project: the greeting, “Ready when you are — ailogic is open.”, four suggestion cards, and the composer set to claude-sonnet-5 · Medium.](/assets/shots/desktop/quickstart-empty-state.webp)
+![The start screen of a new conversation in the ailogic project: the greeting, “Ready when you are — ailogic is open.”, four suggestion cards, the composer below, and an agents pane that says Nothing running yet.](/assets/shots/v1/docs-empty-state.webp)
 
 ## 6. Approve a command
 

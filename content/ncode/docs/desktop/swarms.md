@@ -17,7 +17,7 @@ Type `/swarm` followed by the task:
 
 The assistant can also start a swarm on its own when a request is big enough; it uses the same machinery and you see the same cards.
 
-![A swarm run card in the transcript (running, 1/4 sub-agents, 62 ops) beside the agents pane Tree: the Lead waiting for sub-agents above ratelimiter-edge, done, and templates-edge, macros-edge and coreerror-edge with partly filled bars.](/assets/shots/desktop/swarms-running.webp)
+![A swarm run card in the transcript beside the agents pane Tree: the Lead (5/6 sub-agents) still active above the workers accounts, tickets, automations, webhooks and knowledge, each finished with a full green bar, its tokens and its operations.](/assets/shots/v1/swarm-five-workers-done.webp)
 
 ## Who does what
 

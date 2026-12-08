@@ -26,7 +26,7 @@ The mode pill at the left of the composer sets how your next message is handled.
 | ⧉ Workflow | your next message authors and launches a workflow |
 | ⚖ Consensus | a second model judges the plan first ([Consensus](/docs/desktop/consensus/)) |
 
-![The composer with its mode menu open: Build (ticked), Plan, Goal, Ultra, Workflow and Consensus with their hints, and Shift+Tab to switch between Build and Plan.](/assets/shots/desktop/composer-mode-menu.webp)
+![The composer with its mode menu open: Build (ticked), Plan, Goal, Ultra, Workflow and Consensus with their hints, and Shift+Tab to switch between Build and Plan.](/assets/shots/v1/docs-mode-menu.webp)
 
 ## Model and effort
 

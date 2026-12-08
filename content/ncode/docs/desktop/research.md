@@ -16,7 +16,7 @@ Deep research is for questions that need many sources: comparing libraries, coll
 3. Pick a level, and optionally tag it with a project or pick a model for this research.
 4. Click **Start research** or press [[⌘]]+[[Return]].
 
-![The Deep research page mid-run at level Medium: the question and how it was read, round 2 of 2 under way with three agents working, round 1's three notes and headline, and the counters: 19 sources, 811.0k tokens, $1.4794.](/assets/shots/desktop/research-running.webp)
+![The Deep research page half a minute into a run at level Low: the question and how it was read, round 1 of 1 with its four angles in the timeline, four agent cards that say the agent is working, and the counters: 0 sources, 31.7k tokens, 32s elapsed.](/assets/shots/v1/docs-research-running.webp)
 
 ## Following it
 

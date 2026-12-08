@@ -30,7 +30,7 @@ The Scheduled tasks page shows a calendar and the tasks of the selected day. Eac
 
 In the Chats sidebar, **Scheduled tasks** lists each task with its latest runs underneath; click a run to open its conversation. Tasks are grouped by project; tasks without a project appear under a **GLOBAL** group, which you can hide in **Settings → Appearance** (Show global scheduled tasks).
 
-![The Scheduled tasks page: three ailogic tasks in the sidebar, the October 2026 calendar with three coloured dots on the 15th, and that day's three one-off tasks listed on the right.](/assets/shots/desktop/scheduled-calendar.webp)
+![The Scheduled tasks page: three ailogic tasks in the sidebar, the December 2026 calendar with coloured dots on its days and the 7th selected, and that day's two tasks on the right, Nightly review (a workflow, on weekdays at 22:30) and Morning triage (a chat, every day at 09:00).](/assets/shots/v1/scheduled-calendar.webp)
 
 ## Tips
 
