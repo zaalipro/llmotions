@@ -58,6 +58,7 @@ button {
 .site-nav :focus-visible,
 .hero :focus-visible,
 .runs-intro :focus-visible,
+.faces :focus-visible,
 .get-section :focus-visible {
   outline-color: var(--black);
 }
@@ -569,6 +570,47 @@ button {
   display: none;
 }
 
+.together {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 40px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 44px;
+  align-items: center;
+}
+
+.together img {
+  width: 380px;
+  max-width: 100%;
+  height: auto;
+  border: 2px solid var(--black);
+  border-radius: 2px;
+  background: var(--black);
+}
+
+.together figcaption {
+  min-width: 0;
+}
+
+.together-lead {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  max-width: 20ch;
+}
+
+.together-body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 500;
+  max-width: 52ch;
+}
+
 .strip-index-wrap {
   max-width: var(--max-w);
   margin: 0 auto;
@@ -862,11 +904,328 @@ button {
   font-size: 0.92em;
 }
 
+/* ---------- Two faces (Ember) ---------- */
+
+.faces {
+  background: var(--orange);
+  color: var(--black);
+  border-top: 2px solid var(--black);
+  padding: 60px 0 64px;
+}
+
+.faces-head {
+  max-width: var(--max-w);
+  margin: 0 auto 36px;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: end;
+}
+
+.faces-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 76px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.faces-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.48;
+  font-weight: 500;
+  max-width: 46ch;
+  padding-bottom: 4px;
+}
+
+.faces-grid {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.face {
+  min-width: 0;
+}
+
+.face-shot {
+  margin: 0 0 16px;
+  border: 2px solid var(--black);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--black);
+}
+
+.face-shot a {
+  display: block;
+}
+
+.face-shot img {
+  width: 100%;
+  height: auto;
+}
+
+.face-name {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+
+.face-body {
+  margin: 0 0 10px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  max-width: 44ch;
+}
+
+.face-link {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* ---------- New in 1.0.0 (Black playbill) ---------- */
+
+.new {
+  background: var(--black);
+  color: var(--white);
+  padding: 64px 0 68px;
+}
+
+.new-head {
+  max-width: var(--max-w);
+  margin: 0 auto 28px;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  gap: 20px 56px;
+  align-items: end;
+}
+
+.new-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(56px, 7vw, 104px);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  color: var(--orange);
+}
+
+.new-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.48;
+  color: var(--white);
+  padding-bottom: 6px;
+}
+
+.new-list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  max-width: var(--max-w);
+}
+
+.new-item {
+  min-width: 0;
+  padding: 22px 0 24px;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.new-item:last-child {
+  border-bottom: 1px solid var(--rule-dark);
+}
+
+.new-name {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 3.9vw, 56px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  max-width: 22ch;
+}
+
+.new-body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 54ch;
+}
+
+.new-shot {
+  margin: 20px 0 0;
+  border: 2px solid var(--white);
+  border-radius: 2px;
+  background: var(--black);
+  overflow: hidden;
+  width: 100%;
+}
+
+.new-shot img {
+  width: 100%;
+  height: auto;
+}
+
+.new-shot-wide {
+  max-width: 920px;
+}
+
+.new-item-tall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
+  gap: 0 48px;
+  align-items: start;
+}
+
+.new-item-tall .new-name,
+.new-item-tall .new-body {
+  grid-column: 1;
+}
+
+.new-item-tall .new-shot {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin-top: 0;
+}
+
+.new-shot-tall {
+  width: 100%;
+}
+
+.new-shot-tall img {
+  width: 100%;
+  height: auto;
+}
+
+.new-more {
+  max-width: var(--max-w);
+  margin: 24px auto 0;
+  padding: 0 var(--gutter);
+  font-size: 17px;
+}
+
+/* ---------- Get facts and key line (Ember column) ---------- */
+
+.get-facts {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  max-width: none;
+}
+
+.get-facts code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.fact-cmd {
+  display: block;
+  margin-top: 2px;
+}
+
+.get-key {
+  grid-column: 1 / -1;
+  margin: 36px 0 0;
+  padding-top: 20px;
+  border-top: 2px solid var(--black);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 500;
+  max-width: 78ch;
+}
+
+.get-key code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* ---------- Guides (Black, above the footer) ---------- */
+
+.guides {
+  background: var(--black);
+  color: var(--white);
+  padding: 56px 0 16px;
+}
+
+.guides-heading {
+  max-width: var(--max-w);
+  margin: 0 auto 24px;
+  padding: 0 var(--gutter);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(40px, 4.4vw, 64px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.guides-list {
+  list-style: none;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 44px;
+}
+
+.guides-list li {
+  border-top: 1px solid var(--rule-dark);
+  padding: 16px 0 22px;
+}
+
+.guides-list a {
+  display: block;
+  text-decoration: none;
+}
+
+.guide-name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(28px, 2.9vw, 40px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--orange);
+  margin-bottom: 6px;
+}
+
+.guide-body {
+  display: block;
+  font-size: 16px;
+  line-height: 1.44;
+  color: var(--white);
+  max-width: 34ch;
+}
+
+.guides-list a:hover .guide-name {
+  color: var(--white);
+}
+
 /* ---------- Section 5: Footer (Solid Black) ---------- */
 
 .site-footer {
   background: var(--black);
   color: var(--white);
+  border-top: 2px solid var(--rule-dark);
   padding: 26px 0 32px;
 }
 
@@ -970,8 +1329,20 @@ button {
   .vision-header,
   .vision-row,
   .runs-intro-grid,
+  .faces-head,
+  .faces-grid,
+  .new-head,
   .get-grid {
     grid-template-columns: 1fr;
+  }
+
+  .together {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .guides-list {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
   /* one column: nothing may ask for a second grid track */
@@ -1101,8 +1472,46 @@ button {
     padding: 28px 0 48px;
   }
 
+  .together {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding-bottom: 28px;
+  }
+
+  .together img {
+    width: 100%;
+  }
+
+  .faces-grid {
+    gap: 28px;
+  }
+
+  .new-item-tall {
+    display: block;
+  }
+
+  .new-item-tall .new-shot {
+    margin-top: 20px;
+  }
+
+  .get-facts code {
+    overflow-wrap: anywhere;
+  }
+
+  .get-key {
+    margin-top: 26px;
+  }
+
+  .guides {
+    padding-top: 40px;
+  }
+
   .film-card {
     flex: 0 0 88vw;
+  }
+
+  .filmstrip::after {
+    margin-left: max(0px, calc(100% - 88vw - 25px));
   }
 
   .get-section {

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="/assets/ncode.css?v=31172bda">
+<link rel="stylesheet" href="/assets/ncode.css?v=d7576ad7">
 <script src="/assets/ncode.js?v=ddc7e9b0" defer></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <ul class="nav-links">
           <li><a href="#vision">Vision</a></li>
           <li><a href="#runs">Runs</a></li>
+          <li><a href="#new">What's new</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/changelog/">Changelog</a></li>
         </ul>
@@ -225,6 +226,17 @@
               alt="The pipeline of the architecture-review workflow in its Hunt phase, a panel of six agents running">
           </figure>
         </div>
+
+        <figure class="together">
+          <img src="/assets/shots/v1/crop-sidebar.webp" width="470" height="400" loading="lazy"
+               alt="The sidebar of the demo session with seven conversations: five with a spinning ring, one with an orange dot and one with a yellow dot">
+          <figcaption>
+            <p class="together-lead">One sidebar, seven conversations, all of them working.</p>
+            <p class="together-body">In this session two swarms, a chat, a consensus plan and three
+            workflows (a research, a code review and an architecture review) were open at the same
+            time. A ring turns while a run works. A yellow dot means it waits for you.</p>
+          </figcaption>
+        </figure>
 
         <div class="strip-index-wrap">
           <nav class="strip-index" aria-label="Jump to run type">
@@ -408,6 +420,108 @@
       </div>
     </section>
 
+    <section id="faces" class="faces" aria-labelledby="faces-title">
+      <div class="faces-head">
+        <h2 id="faces-title" class="faces-heading">One engine. Two faces.</h2>
+        <p class="faces-lead">A native Mac app and a full-screen terminal app run on the same
+        engine and read the same local database. Start a conversation in one and it is waiting
+        in the other.</p>
+      </div>
+      <div class="faces-grid">
+        <article class="face">
+          <figure class="face-shot">
+            <a href="/assets/shots/v1/swarm-approval-needs-you.webp" aria-label="Open the full window: ncode for Mac">
+              <img class="only-wide" src="/assets/shots/v1/swarm-approval-needs-you.webp" width="2400" height="1500" loading="lazy"
+                   alt="The ncode Mac window: the sidebar with the project's conversations, a swarm in the transcript waiting at an approval, and the agents pane on the right">
+              <img class="only-narrow" src="/assets/shots/v1/crop-approval.webp" width="1170" height="550" loading="lazy"
+                   alt="A swarm waiting at an approval card in the Mac app">
+            </a>
+          </figure>
+          <h3 class="face-name">ncode for Mac</h3>
+          <p class="face-body">A native window: every conversation in the sidebar, the transcript
+          in the middle, the agents of the run on the right.</p>
+          <p class="face-link"><a class="inline-link" href="/docs/desktop/">Mac app guide</a></p>
+        </article>
+        <article class="face">
+          <figure class="face-shot">
+            <a href="/assets/shots/cli/hero.webp" aria-label="Open the full window: ncode in the terminal">
+              <img class="only-wide" src="/assets/shots/cli/hero.webp" width="2144" height="1612" loading="lazy"
+                   alt="The ncode terminal session: a swarm with a Lead and three workers, one of them waiting for an answer, and the side panel that lists what needs you and the agents">
+              <img class="only-narrow" src="/assets/shots/v1/crop-cli-panel.webp" width="844" height="830" loading="lazy"
+                   alt="The side panel of the terminal session: one approval that needs you and four agents with their states">
+            </a>
+          </figure>
+          <h3 class="face-name">ncode in the terminal</h3>
+          <p class="face-body">The same runs, agents and approvals in a full-screen session, with a
+          side panel of agents. It also runs without a screen, from a script.</p>
+          <p class="face-link"><a class="inline-link" href="/docs/cli/">CLI guide</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="new" class="new" aria-labelledby="new-title">
+      <div class="new-head">
+        <h2 id="new-title" class="new-heading">New in 1.0.0</h2>
+        <p class="new-lead">The first stable release. Everything built since 0.3.0, under one
+        version number for the Mac app and the terminal app.</p>
+      </div>
+      <ul class="new-list">
+        <li class="new-item">
+          <h3 class="new-name">Talk is text, work is cards.</h3>
+          <p class="new-body">A plain chat turn reads as prose on the page: your question, one
+          state line while it works, then the answer. All the plain turns of a conversation are
+          one Assistant card in the agents pane.</p>
+          <figure class="new-shot new-shot-wide">
+            <img class="only-wide" src="/assets/shots/v1/crop-flow.webp" width="1400" height="232" loading="lazy"
+                 alt="A plain chat turn while it works: the question in a bubble, a state line with Pause and Stop, and the Assistant card with its bar">
+            <img class="only-narrow" src="/assets/shots/v1/crop-flow-card.webp" width="540" height="232" loading="lazy"
+                 alt="The Assistant card of a plain chat turn while it works: 1 turn, its bar, and Working 5m 02s">
+          </figure>
+        </li>
+        <li class="new-item new-item-tall">
+          <h3 class="new-name">Side chats in tabs, and a split.</h3>
+          <p class="new-body">Side chats sit in a dock under the agents, each in its own tab. A
+          run, or another conversation, opens in a split beside the chat.</p>
+          <figure class="new-shot new-shot-tall">
+            <img src="/assets/shots/v1/crop-sidechat.webp" width="580" height="654" loading="lazy"
+                 alt="A side chat docked under the agents pane in its own tab, error handling audit: the end of the Lead's answer, its token counts, and a box to steer the Lead">
+          </figure>
+        </li>
+        <li class="new-item">
+          <h3 class="new-name">Stop stops first.</h3>
+          <p class="new-body">Stop ends the agents, the workflow and the background commands
+          before anything else.</p>
+        </li>
+        <li class="new-item">
+          <h3 class="new-name">The Orchestrator.</h3>
+          <p class="new-body">A turn in Ultra mode is run by the Orchestrator, named and coloured
+          as such wherever it appears.</p>
+          <figure class="new-shot new-shot-wide">
+            <img class="only-wide" src="/assets/shots/v1/crop-orchestrator.webp" width="1400" height="232" loading="lazy"
+                 alt="An Ultra turn while it works, with the Orchestrator card and its bar in the agents pane">
+            <img class="only-narrow" src="/assets/shots/v1/crop-orchestrator-card.webp" width="540" height="232" loading="lazy"
+                 alt="The Orchestrator card of an Ultra turn while it works: 1 turn, its bar, and Working 28s">
+          </figure>
+        </li>
+        <li class="new-item">
+          <h3 class="new-name">See what fills the context.</h3>
+          <p class="new-body">The context ring opens a panel that shows what takes up the model's
+          window, part by part.</p>
+        </li>
+        <li class="new-item">
+          <h3 class="new-name">Delete a turn.</h3>
+          <p class="new-body">A finished turn can be deleted with everything it launched. It asks
+          first.</p>
+        </li>
+        <li class="new-item">
+          <h3 class="new-name">The effort level shown is the level sent.</h3>
+          <p class="new-body">In both apps, the reasoning level you see is the one the request
+          carries.</p>
+        </li>
+      </ul>
+      <p class="new-more"><a class="inline-link" href="/changelog/#v1-0-0">Read the full release notes</a></p>
+    </section>
+
     <section id="get-ncode" class="get-section" aria-labelledby="get-title">
       <div class="get-grid">
         <div class="get-head">
@@ -432,9 +546,27 @@
               <button type="button" class="btn-copy" data-copy="footer-cmd">Copy</button>
             </div>
             <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
+            <ul class="get-facts">
+              <li>To update, run the same line again, or <code>ncode update</code>.</li>
+              <li>To remove it: <code class="fact-cmd">curl -fsSL https://code.llmotions.com/install.sh | sh -s -- --uninstall</code></li>
+              <li><a class="inline-link" href="/docs/cli/install/">Install guide</a> and <a class="inline-link" href="/downloads/SHA256SUMS">checksums</a></li>
+            </ul>
           </div>
         </div>
+
+        <p class="get-key">Either way, the first thing to do is add your key: Settings, then
+        Providers &amp; models in the app, or <code>ncode settings providers</code> in the terminal.
+        ncode has no built-in key.</p>
       </div>
+    </section>
+
+    <section class="guides" aria-labelledby="guides-title">
+      <h2 id="guides-title" class="guides-heading">Read the guides</h2>
+      <ul class="guides-list">
+        <li><a href="/docs/desktop/"><span class="guide-name">Mac app guide</span><span class="guide-body">Install, the window, runs and agents, workflows, settings.</span></a></li>
+        <li><a href="/docs/cli/"><span class="guide-name">CLI guide</span><span class="guide-body">Install, the session screen, keys, runs from a script, settings.</span></a></li>
+        <li><a href="/changelog/"><span class="guide-name">Changelog</span><span class="guide-body">What changed in each version, with checksums.</span></a></li>
+      </ul>
     </section>
   </main>
 
