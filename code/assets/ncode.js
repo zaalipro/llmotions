@@ -64,9 +64,6 @@ document.documentElement.classList.add('has-js');
 
   function currentCardIndex() {
     if (!cards.length) return 0;
-    if (strip.scrollWidth > strip.clientWidth && strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2) {
-      return cards.length - 1;
-    }
     const threshold = strip.scrollLeft - 40;
     const idx = cards.findIndex((card) => cardScrollLeft(card) >= threshold);
     return idx === -1 ? cards.length - 1 : idx;
