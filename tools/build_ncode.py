@@ -788,8 +788,8 @@ MARK_PATHS = (
     '<path d="M424.7 117.9 L387.3 367.7"/></g><circle cx="259.3" cy="319.4" r="22.5" fill="currentColor"/>'
 )
 MARK_SVG = '<svg class="mark" viewBox="-30 0 520 520" aria-hidden="true" focusable="false">%s</svg>' % MARK_PATHS
-FONTS = ("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700"
-         "&amp;family=Inter:wght@400;500;600&amp;display=swap")
+FONTS = ("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800"
+         "&amp;family=Barlow:wght@400;500;600;700&amp;display=swap")
 
 
 def esc(text):
@@ -825,7 +825,7 @@ def head(site, title, description, url, kind="article"):
         '<link rel="canonical" href="%(site)s%(url)s">\n'
         '<meta property="og:type" content="%(kind)s">\n<meta property="og:site_name" content="ncode">\n'
         '<meta property="og:title" content="%(title)s">\n<meta property="og:description" content="%(desc)s">\n'
-        '<meta property="og:url" content="%(site)s%(url)s">\n<meta name="theme-color" content="#0a0a0f">\n'
+        '<meta property="og:url" content="%(site)s%(url)s">\n<meta name="theme-color" content="#ff6a1a">\n'
         '<link rel="icon" href="/favicon.ico" sizes="any">\n'
         '<link rel="icon" type="image/svg+xml" href="%(icon)s">\n'
         '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
