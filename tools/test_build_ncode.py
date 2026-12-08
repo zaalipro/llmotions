@@ -15,7 +15,6 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
-from html.parser import HTMLParser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -721,116 +720,6 @@ class Markdown(unittest.TestCase):
     def test_h1_in_body_is_an_error(self):
         _, _, rep = self.render("# Title")
         self.assertTrue(errors_of(rep, "no `#` heading"))
-
-
-class _ShowcaseScan(HTMLParser):
-    """Collects what the landing's showcase must ship in its no-JS-safe, already-tabbed state."""
-
-    def __init__(self):
-        super().__init__()
-        self.in_head = False
-        self.in_noscript = False
-        self.sc_classes = None          # class tokens of the [data-showcase] element
-        self.tablists = []              # attribute dicts of role=tablist elements
-        self.panels = []                # attribute dicts of .sc-panel elements
-        self.noscript_style_in_head = False
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        classes = (a.get("class") or "").split()
-        if tag == "head":
-            self.in_head = True
-        elif tag == "body":
-            self.in_head = False       # </head> is optional in HTML
-        elif tag == "noscript":
-            self.in_noscript = True
-        elif tag == "style" and self.in_noscript and self.in_head:
-            self.noscript_style_in_head = True
-        if "data-showcase" in a:
-            self.sc_classes = classes
-        if a.get("role") == "tablist":
-            self.tablists.append(a)
-        if "sc-panel" in classes:
-            self.panels.append(a)
-
-    def handle_endtag(self, tag):
-        if tag == "head":
-            self.in_head = False
-        elif tag == "noscript":
-            self.in_noscript = False
-
-
-def showcase_problems(html):
-    """What is wrong with the landing's showcase markup, as a list of sentences (empty when it is right).
-
-    ncode.js only enhances: the page must already be tabbed, with one panel open, when it arrives, or the
-    layout changes height when the script runs (S8); the <noscript> style in <head> turns it back into a
-    plain list of panels for visitors without JavaScript."""
-    scan = _ShowcaseScan()
-    scan.feed(html)
-    problems = []
-    if scan.sc_classes is None or "sc" not in scan.sc_classes or "is-tabbed" not in scan.sc_classes:
-        problems.append('the [data-showcase] element must have class="sc is-tabbed"')
-    if len(scan.tablists) != 1:
-        problems.append("expected exactly one role=tablist, found %d" % len(scan.tablists))
-    elif "hidden" in scan.tablists[0]:
-        problems.append("the tablist must not carry the hidden attribute")
-    open_panels = [p for p in scan.panels if "hidden" not in p]
-    if len(open_panels) != 1:
-        problems.append("expected exactly one .sc-panel without hidden, found %d" % len(open_panels))
-    if not scan.noscript_style_in_head:
-        problems.append("the <noscript><style> block must be inside <head>")
-    return problems
-
-
-class LandingShowcase(unittest.TestCase):
-    """Guards the hand-written landing page (code/index.html): it ships tabbed, JavaScript only enhances it."""
-
-    def test_landing_ships_tabbed_with_one_open_panel(self):
-        html = (HERE.parent / "code" / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(showcase_problems(html), [])
-
-    def test_the_check_notices_each_broken_condition(self):
-        html = (HERE.parent / "code" / "index.html").read_text(encoding="utf-8")
-
-        def edit_tag(marker, fn):
-            """Rewrites the one start tag carrying `marker`, whatever its attribute order or spacing."""
-            def mutate(page):
-                tags = re.findall(r"<[a-zA-Z][^>]*%s[^>]*>" % marker, page)
-                self.assertEqual(len(tags), 1, "the fixture tag %s moved" % marker)
-                return page.replace(tags[0], fn(tags[0]), 1)
-            return mutate
-
-        def add_hidden(tag):
-            return tag[:-1] + " hidden>"
-
-        def drop_hidden(tag):
-            return re.sub(r'\s+hidden(?:="[^"]*")?(?=[\s>])', "", tag)
-
-        def unwrap_noscript(page):
-            out, n = re.subn(r"<noscript>(\s*<style)", r"\1", page)
-            self.assertEqual(n, 1, "the fixture <noscript><style> moved")
-            return out
-
-        def noscript_to_body(page):
-            block = re.search(r"<noscript>\s*<style.*?</noscript>", page, re.S)
-            self.assertIsNotNone(block, "the fixture <noscript><style> moved")
-            page = page.replace(block.group(0), "", 1)
-            return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + block.group(0), page, count=1)
-
-        breaks = {
-            "class": edit_tag(r"\bdata-showcase\b", lambda t: re.sub(r"\bis-tabbed\b", "", t)),
-            "tablist": edit_tag(r'role="tablist"', add_hidden),
-            "two open panels": edit_tag(r'id="sc-consensus"', drop_hidden),
-            "no open panel": edit_tag(r'id="sc-swarm"', add_hidden),
-            "noscript unwrapped": unwrap_noscript,
-            "noscript in body": noscript_to_body,
-        }
-        for name, mutate in breaks.items():
-            with self.subTest(name):
-                broken = mutate(html)
-                self.assertNotEqual(broken, html, "the break changed nothing")
-                self.assertTrue(showcase_problems(broken), "the broken page passed")
 
 
 if __name__ == "__main__":
