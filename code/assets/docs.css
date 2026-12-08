@@ -50,7 +50,7 @@ a:hover { color: #fff; }
 .d-brand { display: inline-flex; align-items: center; gap: 8px; color: #000; text-decoration: none; }
 .d-brand:hover { color: #000; }
 .d-word { font: 800 1.6rem/1 var(--display); letter-spacing: -0.02em; }
-.d-docs { margin-left: -10px; color: #000; font: 500 0.85rem/1 var(--sans); }
+.d-docs { margin-left: -10px; color: #000; font: 600 0.85rem/1 var(--sans); }
 .d-switch { display: inline-flex; border: 2px solid #000; border-radius: 2px; }
 .d-switch a { padding: 5px 14px; border-radius: 2px; color: #000; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
 .d-switch a:hover { color: #000; background: rgba(0, 0, 0, 0.12); }
@@ -235,10 +235,12 @@ blockquote { margin: 1.4em 0; padding-left: 16px; border-left: 3px solid var(--l
 }
 @media (max-width: 560px) {
     .d-links { display: none; }
-    .d-switch a { padding: 5px 10px; }
+    .d-top { gap: 8px; }
+    .d-switch a { padding: 5px 8px; }
     .d-slash { display: none; }
-    .d-search input { padding-right: 10px; }
-    .d-word { font-size: 1.35rem; }
+    .d-search input { padding-right: 10px; font-size: 0.8rem; text-overflow: ellipsis; }
+    .d-search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+    .d-word { font-size: 1.2rem; }
     .d-pager { grid-template-columns: 1fr; }
     .d-next { grid-column: 1; }
 }
