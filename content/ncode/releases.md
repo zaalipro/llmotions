@@ -1,4 +1,4 @@
-## 1.0.0 — 2026-12-07 {#v1-0-0}
+## 1.0.0 — 2026-12-08 {#v1-0-0}
 - cli: ncode-1.0.0-darwin-arm64.tar.gz sha256 7ab64be74929f1a1277eaa881c9b6b38bade7ca662597d2868aec92a843377cb
 - desktop: ncode-1.0.0.dmg sha256 b022c1a2ce7dc65d6e7dc069d5bb5c76442d33c2bb6d2eda10a75ae5716461a3
 
