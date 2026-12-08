@@ -967,6 +967,11 @@ button {
   display: block;
 }
 
+.face-shot a:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}
+
 .face-shot img {
   width: 100%;
   height: auto;
