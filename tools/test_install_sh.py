@@ -76,10 +76,10 @@ class Scratch:
         env.update(extra)
         return env
 
-    def run(self, args, env_extra=None, timeout=60):
+    def run(self, args, env_extra=None, timeout=60, *, installer=INSTALL):
         """Run without a controlling terminal (its own session) and with empty stdin."""
         proc = subprocess.run(
-            ["/bin/sh", str(INSTALL)] + list(args),
+            ["/bin/sh", str(installer)] + list(args),
             env=self.env(**(env_extra or {})), stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
             start_new_session=True, text=True)
@@ -149,13 +149,14 @@ class SyntaxAndPlaceholder(unittest.TestCase):
         text = INSTALL.read_text()
         self.assertIn('VERSION="${NCODE_VERSION:-1.0.0}"', text)
         self.assertNotIn(PLACEHOLDER, text)
-        stamped = re.search(r'(?m)^\s*SHA256="([0-9a-f]{64})"$', text)
-        self.assertIsNotNone(stamped)
+        # exactly one plain SHA256= assignment, the darwin pin (the shell would use the last one)
+        stamped = re.findall(r'(?m)^\s*SHA256="([^"]*)"$', text)
         releases = (INSTALL.parents[1] / "content" / "ncode" / "releases.md").read_text()
         listed = re.search(r"(?m)^- cli: ncode-1\.0\.0-darwin-arm64\.tar\.gz sha256 ([0-9a-f]{64})$", releases)
         self.assertIsNotNone(listed)
-        self.assertEqual(stamped.group(1), listed.group(1))
+        self.assertEqual(stamped, [listed.group(1)])
 
+    @unittest.skipUnless(ON_APPLE_SILICON, "the stamped pin is darwin-arm64's; Targets covers Linux")
     def test_pinned_checksum_refuses_another_tarball(self):
         sc = Scratch(self)
         tgz, _ = make_tarball(sc.dl)
@@ -350,6 +351,249 @@ class Uninstall(unittest.TestCase):
             self.assertIn("Nothing was removed.", out)
             self.assertTrue((sc.share / "MARKER").exists())
             self.assertTrue((sc.bin / "swarmcode").exists())
+
+
+# pass 89a: the variables in code/install.sh that pin each Linux tarball.
+LINUX_PINS = {"linux-x86_64": "SHA256_LINUX_X86_64", "linux-arm64": "SHA256_LINUX_ARM64"}
+
+FAKE_CURL = """#!/bin/sh
+# pass 89a: a hermetic curl for the installer tests. It records its arguments
+# in FAKE_CURL_LOG and copies FAKE_CURL_SOURCE where -o says; no network.
+printf '%s\\n' "$@" > "$FAKE_CURL_LOG"
+out=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+[ -n "$out" ] && cp "$FAKE_CURL_SOURCE" "$out"
+"""
+
+FAKE_UNAME = """#!/bin/sh
+# pass 89a: uname for the Targets tests; it answers -s and -m only.
+case "$*" in
+  -s) echo "$FAKE_UNAME_S" ;;
+  -m) echo "$FAKE_UNAME_M" ;;
+  *) echo "fake uname: unexpected arguments: $*" >&2; exit 2 ;;
+esac
+"""
+
+FAKE_GETCONF = """#!/bin/sh
+# pass 89a: getconf for the Targets tests; it answers GNU_LIBC_VERSION only,
+# and an empty FAKE_LIBC fails with no output (a system without glibc).
+if [ "$*" != GNU_LIBC_VERSION ]; then
+  echo "fake getconf: unexpected arguments: $*" >&2
+  exit 2
+fi
+[ -n "$FAKE_LIBC" ] || exit 1
+echo "$FAKE_LIBC"
+"""
+
+FAKE_SW_VERS = """#!/bin/sh
+# pass 89a: sw_vers for the Targets tests; it answers -productVersion only.
+if [ "$*" != -productVersion ]; then
+  echo "fake sw_vers: unexpected arguments: $*" >&2
+  exit 2
+fi
+echo 15.0
+"""
+
+
+class Targets(unittest.TestCase):
+    """pass 89a: the release follows uname; Linux needs glibc 2.35 or later.
+    curl is a fake first on PATH, so these run on any host, never download,
+    and see the exact URL the installer asked for. The pin tests run a copy
+    of install.sh with its Linux pins set and no NCODE_TEST_SHA256."""
+
+    def _env(self, sc, tgz, uname=None, libc=None, sw_vers=False):
+        """Fake tools first on PATH: curl always (it records its arguments in
+        self.curl_log and copies tgz where -o says), uname when uname is
+        (s, m), getconf when libc is a string ("" makes it fail with no
+        output), sw_vers (15.0) when sw_vers is true. No NCODE_TEST_* hook."""
+        fake = sc.root / "fakebin"
+        fake.mkdir(exist_ok=True)
+        tools = {"curl": FAKE_CURL}
+        env = {}
+        if uname is not None:
+            tools["uname"] = FAKE_UNAME
+            env.update(FAKE_UNAME_S=uname[0], FAKE_UNAME_M=uname[1])
+        if libc is not None:
+            tools["getconf"] = FAKE_GETCONF
+            env["FAKE_LIBC"] = libc
+        if sw_vers:
+            tools["sw_vers"] = FAKE_SW_VERS
+        for name, text in tools.items():
+            (fake / name).write_text(text)
+            os.chmod(fake / name, 0o755)
+        self.curl_log = sc.root / "curl.log"
+        env.update(PATH=str(fake) + ":" + SYSTEM_PATH,
+                   FAKE_CURL_LOG=str(self.curl_log), FAKE_CURL_SOURCE=str(tgz))
+        return env
+
+    def _installer(self, sc, pins):
+        """A copy of install.sh in this scratch folder whose Linux pins are
+        pins[target] ("" for a target pins leaves out). The checked-out
+        installer is never rewritten; install.sh never reads its own path."""
+        text = INSTALL.read_text()
+        for target, var in LINUX_PINS.items():
+            text, n = re.subn(r'(?m)^([ \t]*)%s="[^"]*"$' % var,
+                              r'\g<1>%s="%s"' % (var, pins.get(target, "")), text)
+            self.assertEqual(n, 1, var)
+        copy = sc.root / "install-copy.sh"
+        copy.write_text(text)
+        return copy
+
+    def _linux(self, sc, machine, libc):
+        """The NCODE_TEST_* hooks stand in for uname, getconf and the pin."""
+        tgz, sha = make_tarball(sc.dl)
+        env = self._env(sc, tgz)
+        env.update(NCODE_TEST_SHA256=sha, NCODE_TEST_UNAME_S="Linux",
+                   NCODE_TEST_UNAME_M=machine, NCODE_TEST_LIBC=libc)
+        return sc.run([], env)
+
+    def _pinned_linux(self, sc, machine, tgz, pins):
+        """A copy with these Linux pins and no NCODE_TEST_SHA256; the uname and
+        glibc hooks say Linux <machine> with glibc 2.35."""
+        env = self._env(sc, tgz)
+        env.update(NCODE_TEST_UNAME_S="Linux", NCODE_TEST_UNAME_M=machine,
+                   NCODE_TEST_LIBC="glibc 2.35")
+        return sc.run([], env, installer=self._installer(sc, pins))
+
+    def test_linux_x86_64_and_arm64_fetch_and_install_their_own_tarball(self):
+        for machine, target, other in (("x86_64", "linux-x86_64", "linux-arm64"),
+                                       ("amd64", "linux-x86_64", "linux-arm64"),
+                                       ("aarch64", "linux-arm64", "linux-x86_64"),
+                                       ("arm64", "linux-arm64", "linux-x86_64")):
+            sc = Scratch(self)
+            tgz, sha = make_tarball(sc.dl)
+            code, out, err = self._pinned_linux(sc, machine, tgz, {target: sha, other: "0" * 64})
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("Downloading ncode 1.0.0 (%s)" % target, out)
+            self.assertEqual(self.curl_log.read_text().splitlines()[-1],
+                             "https://code.llmotions.com/downloads/ncode-1.0.0-%s.tar.gz" % target)
+            self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
+            self.assertTrue((sc.bin / "ncode").exists())
+            self.assertIn('  export PATH="%s:$PATH"' % sc.bin, out)
+            self.assertIn("  (add that line to ~/.bashrc, or to ~/.zshrc if you use zsh, to keep it)", out)
+            self.assertNotIn(">> ~/.zshrc", out)
+            self.assertEqual(sc.leftovers(), [])
+
+    def test_a_linux_checksum_mismatch_keeps_the_old_release(self):
+        for machine, target, other in (("x86_64", "linux-x86_64", "linux-arm64"),
+                                       ("aarch64", "linux-arm64", "linux-x86_64")):
+            sc = Scratch(self)
+            _seed_install(sc)
+            tgz, sha = make_tarball(sc.dl)
+            # the other target's pin holds this tarball's hash: taking it would install
+            code, _out, err = self._pinned_linux(sc, machine, tgz, {target: "0" * 64, other: sha})
+            self.assertEqual(code, 1)
+            self.assertIn("ncode: checksum mismatch for ncode-1.0.0-%s.tar.gz (expected %s, got %s). "
+                          "Nothing was installed." % (target, "0" * 64, sha), err)
+            self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+            self.assertEqual(sc.leftovers(), [])
+
+    def test_linux_without_a_stamped_checksum_is_refused_before_any_download(self):
+        for machine, target, pins in (("x86_64", "linux-x86_64", {}),
+                                      ("aarch64", "linux-arm64", {}),
+                                      ("x86_64", "linux-x86_64", {"linux-x86_64": "a" * 63}),
+                                      ("aarch64", "linux-arm64", {"linux-arm64": "a" * 63})):
+            sc = Scratch(self)
+            tgz, _sha = make_tarball(sc.dl)
+            code, _out, err = self._pinned_linux(sc, machine, tgz, pins)
+            self.assertEqual(code, 1)
+            self.assertEqual(err.strip(), "ncode: this installer has no checksum yet for %s." % target)
+            self.assertFalse(sc.share.exists())
+            self.assertFalse(self.curl_log.exists())
+
+    def test_the_linux_pins_are_empty_until_the_linux_tarballs_are_published(self):
+        """pass 89a publishes no Linux tarball, so the shipped installer refuses
+        Linux. The step that stamps a Linux pin changes this test with it."""
+        text = INSTALL.read_text()
+        for var in LINUX_PINS.values():
+            self.assertEqual(re.findall(r'(?m)^[ \t]*%s="([^"]*)"$' % var, text), [""], var)
+
+    def test_without_the_hooks_the_real_uname_and_getconf_decide(self):
+        sc = Scratch(self)
+        tgz, sha = make_tarball(sc.dl)
+        env = self._env(sc, tgz, uname=("Linux", "aarch64"), libc="glibc 2.35")
+        installer = self._installer(sc, {"linux-arm64": sha, "linux-x86_64": "0" * 64})
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.curl_log.read_text().splitlines()[-1],
+                         "https://code.llmotions.com/downloads/ncode-1.0.0-linux-arm64.tar.gz")
+        self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
+
+        sc = Scratch(self)
+        tgz, sha = make_tarball(sc.dl)
+        env = self._env(sc, tgz, uname=("Linux", "aarch64"), libc="")
+        installer = self._installer(sc, {"linux-arm64": sha, "linux-x86_64": "0" * 64})
+        code, _out, err = sc.run([], env, installer=installer)
+        self.assertEqual(code, 1)
+        self.assertEqual(err.strip(), "ncode: this Linux has no glibc (musl and Alpine are not "
+                                      "supported); ncode needs glibc 2.35 or later.")
+        self.assertFalse(sc.share.exists())
+        self.assertFalse(self.curl_log.exists())
+
+    def test_old_glibc_and_musl_are_refused_before_any_download(self):
+        for libc, words in (("glibc 2.31", "glibc 2.31; ncode needs 2.35 or later"),
+                            ("glibc 2.34", "glibc 2.34; ncode needs 2.35 or later"),
+                            ("", "no glibc")):
+            sc = Scratch(self)
+            code, _out, err = self._linux(sc, "x86_64", libc)
+            self.assertEqual(code, 1)
+            self.assertIn(words, err)
+            self.assertFalse(sc.share.exists())
+            self.assertFalse(self.curl_log.exists())
+
+    def test_an_unreadable_glibc_version_is_refused_before_any_download(self):
+        for libc in ("glibc 3", "glibc 2.35.bad", "glibc 99999.35", "glibc 2.35.1.4", "glibc "):
+            sc = Scratch(self)
+            code, _out, err = self._linux(sc, "x86_64", libc)
+            self.assertEqual(code, 1)
+            self.assertEqual(err.strip(), "ncode: could not read the glibc version (%s)." % libc)
+            self.assertFalse(sc.share.exists())
+            self.assertFalse(self.curl_log.exists())
+        sc = Scratch(self)
+        code, out, err = self._linux(sc, "x86_64", "glibc 2.35.1")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
+
+    def test_other_systems_are_refused_in_one_sentence_before_any_download(self):
+        for os_name, machine, sentence in (
+                ("FreeBSD", "amd64", "ncode: there is no ncode release for FreeBSD amd64 "
+                                     "(macOS on Apple silicon, Linux x86_64 or arm64)."),
+                ("Linux", "riscv64", "ncode: there is no ncode release for Linux riscv64 "
+                                     "(macOS on Apple silicon, Linux x86_64 or arm64)."),
+                ("Darwin", "x86_64", "ncode: this release needs macOS 15 or later on Apple "
+                                     "silicon (arm64).")):
+            sc = Scratch(self)
+            tgz, sha = make_tarball(sc.dl)
+            env = self._env(sc, tgz)
+            # a valid hash and glibc 2.35: a wrong mapping would go on to download
+            env.update(NCODE_TEST_SHA256=sha, NCODE_TEST_UNAME_S=os_name,
+                       NCODE_TEST_UNAME_M=machine, NCODE_TEST_LIBC="glibc 2.35")
+            code, _out, err = sc.run([], env)
+            self.assertEqual(code, 1)
+            self.assertEqual(err.strip(), sentence)
+            self.assertFalse(sc.share.exists())
+            self.assertFalse(self.curl_log.exists())
+
+    def test_darwin_arm64_and_aarch64_fetch_the_darwin_tarball_from_the_default_url(self):
+        for machine in ("arm64", "aarch64"):
+            sc = Scratch(self)
+            tgz, sha = make_tarball(sc.dl)
+            env = self._env(sc, tgz, sw_vers=True)
+            env.update(NCODE_TEST_SHA256=sha, NCODE_TEST_UNAME_S="Darwin",
+                       NCODE_TEST_UNAME_M=machine)
+            code, out, err = sc.run([], env)
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("Downloading ncode 1.0.0 (darwin-arm64)", out)
+            self.assertEqual(self.curl_log.read_text().splitlines()[-1],
+                             "https://code.llmotions.com/downloads/ncode-1.0.0-darwin-arm64.tar.gz")
+            self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
+            self.assertIn("echo 'export PATH=\"%s:$PATH\"' >> ~/.zshrc" % sc.bin, out)
+            self.assertEqual(sc.leftovers(), [])
 
 
 if __name__ == "__main__":

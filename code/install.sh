@@ -15,6 +15,8 @@
 #   NCODE_TARBALL_URL    download the tarball from another URL (a mirror, or file:// for testing);
 #                        the pinned checksum is still enforced
 #   NCODE_TEST_SHA256    test suites only: replaces the pinned checksum
+#   NCODE_TEST_UNAME_S, NCODE_TEST_UNAME_M, NCODE_TEST_LIBC
+#                        test suites only: stand in for uname -s, uname -m and the glibc version
 set -eu
 
 usage() {
@@ -78,15 +80,73 @@ uninstall() {
   echo "Removed ncode from $prefix. Your data folder was not touched."
 }
 
+# pass 89a: the release this machine takes: darwin-arm64, linux-x86_64 or
+# linux-arm64 (aarch64 is arm64). Anything else is refused in one sentence.
+release_target() {
+  os="${NCODE_TEST_UNAME_S:-$(uname -s)}"
+  machine="${NCODE_TEST_UNAME_M:-$(uname -m)}"
+  case "$os/$machine" in
+    Darwin/arm64 | Darwin/aarch64) echo darwin-arm64 ;;
+    Darwin/*)
+      echo "ncode: this release needs macOS 15 or later on Apple silicon (arm64)." >&2
+      return 1
+      ;;
+    Linux/x86_64 | Linux/amd64) echo linux-x86_64 ;;
+    Linux/aarch64 | Linux/arm64) echo linux-arm64 ;;
+    *)
+      echo "ncode: there is no ncode release for $os $machine (macOS on Apple silicon, Linux x86_64 or arm64)." >&2
+      return 1
+      ;;
+  esac
+}
+
+# pass 89a: Linux needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+);
+# musl (Alpine) is not supported. The version must be two or three
+# dot-separated decimal fields, its major and minor at most 4 digits each.
+linux_glibc_ok() {
+  libc="${NCODE_TEST_LIBC-$(getconf GNU_LIBC_VERSION 2>/dev/null || true)}"
+  case "$libc" in
+    "glibc "*) ;;
+    *)
+      echo "ncode: this Linux has no glibc (musl and Alpine are not supported); ncode needs glibc 2.35 or later." >&2
+      return 1
+      ;;
+  esac
+  version="${libc#glibc }"
+  case "$version" in
+    *[!0-9.]* | .* | *. | *..* | *.*.*.*) version="" ;;
+    *.*) ;;
+    *) version="" ;;
+  esac
+  major="${version%%.*}"
+  rest="${version#*.}"
+  minor="${rest%%.*}"
+  if [ -z "$version" ] || [ "${#major}" -gt 4 ] || [ "${#minor}" -gt 4 ]; then
+    echo "ncode: could not read the glibc version ($libc)." >&2
+    return 1
+  fi
+  if [ "$major" -lt 2 ] || { [ "$major" -eq 2 ] && [ "$minor" -lt 35 ]; }; then
+    echo "ncode: this Linux has glibc $version; ncode needs 2.35 or later (Ubuntu 22.04+, Debian 12+)." >&2
+    return 1
+  fi
+}
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  else
+    shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
 main() {
   VERSION="${NCODE_VERSION:-1.0.0}"
   # The next line holds the SHA-256 of the 1.0.0 tarball, stamped by the release build.
   SHA256="7ab64be74929f1a1277eaa881c9b6b38bade7ca662597d2868aec92a843377cb"
-  if [ -n "${NCODE_TEST_SHA256:-}" ]; then
-    SHA256="$NCODE_TEST_SHA256"
-  fi
-  name="ncode-${VERSION}-darwin-arm64.tar.gz"
-  url="${NCODE_TARBALL_URL:-https://code.llmotions.com/downloads/${name}}"
+  # pass 89a: the Linux tarballs' SHA-256, stamped when they are published
+  # (until then this installer refuses Linux).
+  SHA256_LINUX_X86_64=""
+  SHA256_LINUX_ARM64=""
   prefix="${NCODE_PREFIX:-${SWARMCODE_PREFIX:-$HOME/.local}}"
   share="$prefix/share/ncode"
   bin="$prefix/bin"
@@ -117,39 +177,53 @@ main() {
     uninstall "$prefix" "$share" "$bin" "$want_yes"
     return $?
   fi
+  target="$(release_target)" || return 1
+  case "$target" in
+    darwin-arm64) pinned="$SHA256" ;;
+    linux-x86_64) pinned="$SHA256_LINUX_X86_64" ;;
+    linux-arm64) pinned="$SHA256_LINUX_ARM64" ;;
+  esac
+  if [ -n "${NCODE_TEST_SHA256:-}" ]; then
+    pinned="$NCODE_TEST_SHA256"
+  fi
+  name="ncode-${VERSION}-${target}.tar.gz"
+  url="${NCODE_TARBALL_URL:-https://code.llmotions.com/downloads/${name}}"
 
-  case "$SHA256" in
+  case "$pinned" in
     ""|*[!0-9a-f]*)
-      echo "ncode: this installer has no checksum yet." >&2
+      echo "ncode: this installer has no checksum yet for $target." >&2
       return 1
       ;;
   esac
-  if [ "${#SHA256}" -ne 64 ]; then
-    echo "ncode: this installer has no checksum yet." >&2
+  if [ "${#pinned}" -ne 64 ]; then
+    echo "ncode: this installer has no checksum yet for $target." >&2
     return 1
   fi
 
-  if [ "$(uname -s)" != "Darwin" ] || [ "$(uname -m)" != "arm64" ]; then
-    echo "ncode: this release needs macOS 15 or later on Apple silicon (arm64)." >&2
-    return 1
-  fi
-  major="$(sw_vers -productVersion | cut -d. -f1)"
-  if [ "$major" -lt 15 ]; then
-    echo "ncode: this release needs macOS 15 or later (this Mac runs $(sw_vers -productVersion))." >&2
-    return 1
-  fi
+  case "$target" in
+    darwin-*)
+      major="$(sw_vers -productVersion | cut -d. -f1)"
+      if [ "$major" -lt 15 ]; then
+        echo "ncode: this release needs macOS 15 or later (this Mac runs $(sw_vers -productVersion))." >&2
+        return 1
+      fi
+      ;;
+    linux-*)
+      linux_glibc_ok || return 1
+      ;;
+  esac
 
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/ncode-install.XXXXXX")"
   # A signal runs the clean-up once through the EXIT trap; "exit" keeps the script from going on.
   trap 'rm -rf -- "$tmp" "$share.new"; rm -f -- "$bin/ncode.new" "$bin/swarmcode.new"' EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  echo "Downloading ncode $VERSION"
+  echo "Downloading ncode $VERSION ($target)"
   curl -fsSL -o "$tmp/$name" "$url"
 
-  actual="$(shasum -a 256 "$tmp/$name" | cut -d' ' -f1)"
-  if [ "$actual" != "$SHA256" ]; then
-    echo "ncode: checksum mismatch for $name (expected $SHA256, got $actual). Nothing was installed." >&2
+  actual="$(sha256_of "$tmp/$name")"
+  if [ "$actual" != "$pinned" ]; then
+    echo "ncode: checksum mismatch for $name (expected $pinned, got $actual). Nothing was installed." >&2
     return 1
   fi
   echo "Checksum OK"
@@ -175,7 +249,9 @@ main() {
   fi
   rm -rf -- "$share.old"
   # A copy that carries a quarantine mark (a browser download, a mirror) would stop at Gatekeeper.
-  xattr -dr com.apple.quarantine "$share" 2>/dev/null || true
+  if [ "${target%%-*}" = darwin ]; then
+    xattr -dr com.apple.quarantine "$share" 2>/dev/null || true
+  fi
 
   printf '#!/bin/sh\nexec "%s/bin/ncode" "$@"\n' "$share" > "$bin/ncode.new"
   printf '#!/bin/sh\nexec "%s/bin/swarmcode" "$@"\n' "$share" > "$bin/swarmcode.new"
@@ -192,7 +268,12 @@ main() {
     *":$bin:"*) ;;
     *)
       echo "$bin is not on your PATH. To add it:"
-      echo "  echo 'export PATH=\"$bin:\$PATH\"' >> ~/.zshrc"
+      if [ "${target%%-*}" = darwin ]; then
+        echo "  echo 'export PATH=\"$bin:\$PATH\"' >> ~/.zshrc"
+      else
+        echo "  export PATH=\"$bin:\$PATH\""
+        echo "  (add that line to ~/.bashrc, or to ~/.zshrc if you use zsh, to keep it)"
+      fi
       ;;
   esac
   echo "Next: ncode settings providers  (add your model key; ncode has no built-in key)"
