@@ -143,10 +143,8 @@ main() {
   VERSION="${NCODE_VERSION:-1.0.0}"
   # The next line holds the SHA-256 of the 1.0.0 tarball, stamped by the release build.
   SHA256="7ab64be74929f1a1277eaa881c9b6b38bade7ca662597d2868aec92a843377cb"
-  # pass 89a: the Linux tarballs' SHA-256, stamped when they are published
-  # (until then this installer refuses Linux).
-  SHA256_LINUX_X86_64=""
-  SHA256_LINUX_ARM64=""
+  SHA256_LINUX_X86_64="964be4c8c9cbac5c8eaef7aa19af832bd5c5d29d3c44cb1e1d49a1db2ccc5fb4"
+  SHA256_LINUX_ARM64="daee5180e65d16955fc1223bc785e367d1cbf7437100a746d5df364ed17b9544"
   prefix="${NCODE_PREFIX:-${SWARMCODE_PREFIX:-$HOME/.local}}"
   share="$prefix/share/ncode"
   bin="$prefix/bin"

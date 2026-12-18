@@ -506,12 +506,24 @@ class Targets(unittest.TestCase):
             self.assertFalse(sc.share.exists())
             self.assertFalse(self.curl_log.exists())
 
-    def test_the_linux_pins_are_empty_until_the_linux_tarballs_are_published(self):
-        """pass 89a publishes no Linux tarball, so the shipped installer refuses
-        Linux. The step that stamps a Linux pin changes this test with it."""
-        text = INSTALL.read_text()
-        for var in LINUX_PINS.values():
-            self.assertEqual(re.findall(r'(?m)^[ \t]*%s="([^"]*)"$' % var, text), [""], var)
+    def test_shipped_linux_installer_uses_the_published_pin_for_each_cpu(self):
+        # Run 50248381941: the shipped installer, not a copy with fixture checksums.
+        for machine, arch, digest in (
+            ("x86_64", "x86_64", "964be4c8c9cbac5c8eaef7aa19af832bd5c5d29d3c44cb1e1d49a1db2ccc5fb4"),
+            ("aarch64", "arm64", "daee5180e65d16955fc1223bc785e367d1cbf7437100a746d5df364ed17b9544"),
+        ):
+            with self.subTest(arch=arch):
+                sc = Scratch(self)
+                tgz, actual = make_tarball(sc.dl)
+                env = self._env(sc, tgz, uname=("Linux", machine), libc="glibc 2.35")
+                code, _, err = sc.run([], env)
+                name = "ncode-1.0.0-linux-%s.tar.gz" % arch
+                self.assertEqual(code, 1)
+                self.assertIn("checksum mismatch for %s (expected %s, got %s)" % (name, digest, actual), err)
+                self.assertEqual(self.curl_log.read_text().splitlines()[-1],
+                                 "https://code.llmotions.com/downloads/" + name)
+                self.assertFalse(sc.share.exists())
+                self.assertEqual(sc.leftovers(), [])
 
     def test_without_the_hooks_the_real_uname_and_getconf_decide(self):
         sc = Scratch(self)
