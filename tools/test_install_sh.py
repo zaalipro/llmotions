@@ -7,6 +7,7 @@ Every case runs the installer with a scratch HOME, TMPDIR and NCODE_PREFIX under
 only the system tools. Nothing here touches the real ~/.local. The cases that need a terminal run
 the installer under a pseudo-terminal of their own.
 """
+import fcntl
 import hashlib
 import os
 import platform
@@ -41,7 +42,12 @@ def make_tarball(dest_dir, version="1.0.0", marker="fresh"):
         '#!/bin/sh\nif [ "${1:-}" = "--version" ]; then echo "ncode %s"; exit 0; fi\n'
         'echo "release %s"\n' % (version, marker))
     (rel / "bin" / "swarmcode").write_text("#!/bin/sh\necho swarmcode\n")
-    for f in ("ncode", "swarmcode"):
+    (rel / "bin" / "swarm_code_cli").write_text('''#!/bin/sh
+[ "$1" = eval ] && [ "$2" = 'SwarmCodeCLI.Release.Serve.update_check()' ] || exit 2
+[ ! -e "$HOME/starting" ] || exit 3
+echo 'ncode update check: no ncode serve runs'
+''')
+    for f in ("ncode", "swarmcode", "swarm_code_cli"):
         os.chmod(rel / "bin" / f, 0o755)
     (rel / "releases" / "COOKIE").write_text("not-a-real-cookie\n")
     (rel / "MARKER").write_text(marker + "\n")
@@ -241,15 +247,18 @@ class Install(unittest.TestCase):
         sc = Scratch(self)
         _seed_install(sc)
         tgz, sha = make_tarball(sc.dl, marker="new")
-        # Replace mv with a wrapper that fails exactly for the rename of $share.new -> $share.
+        # Fail only the exact-destination publication, not the subsequent restore.
         fake = sc.root / "fakebin"
         fake.mkdir()
-        wrapper = fake / "mv"
-        wrapper.write_text(
-            '#!/bin/sh\nlast=""\nfor a; do last="$a"; done\n'
-            'if [ "$last" = "%s" ]; then case "$*" in *ncode.new*) exit 1;; esac; fi\n'
-            'exec /bin/mv "$@"\n' % sc.share)
-        os.chmod(str(wrapper), 0o755)
+        for name in ("mv", "perl"):
+            tool = shutil.which(name, path=SYSTEM_PATH)
+            if tool:
+                wrapper = fake / name
+                wrapper.write_text(
+                    '#!/bin/sh\nlast=""\nfor a; do last="$a"; done\n'
+                    'if [ "$last" = "%s" ]; then case "$*" in *ncode.new*) exit 1;; esac; fi\n'
+                    'exec "%s" "$@"\n' % (sc.share, tool))
+                wrapper.chmod(0o755)
         env = sc.install_env(tgz, sha, PATH=str(fake) + ":" + SYSTEM_PATH)
         code, out, err = sc.run([], env)
         self.assertEqual(code, 1, out + err)
@@ -534,6 +543,185 @@ exec /bin/mv "$@"
         saved, = sc.bin.glob(".ncode-install.*/ncode.old")
         self.assertEqual(saved.stat().st_ino, original)
         self.assertEqual(saved.read_text(), "#!/bin/sh\n")
+
+    def _upgrade(self, sc, hook=None):
+        tgz, digest = make_tarball(sc.dl, version="1.1.0")
+        env = self._env(sc, tgz, uname=("Linux", "x86_64"), libc="glibc 2.35")
+        if hook:
+            wrapper = sc.root / "fakebin" / "mv"
+            wrapper.write_text('#!/bin/sh\nset -eu\nfor arg; do last="$arg"; done\n' + hook +
+                               '\nexec /bin/mv "$@"\n')
+            wrapper.chmod(0o755)
+        return env, self._installer(sc, {"linux-x86_64": digest})
+
+    def test_install_and_uninstall_respect_the_ssh_and_service_directory_locks(self):
+        for lease in ("share", "runtime", "data"):
+            with self.subTest(lease=lease):
+                sc = Scratch(self)
+                _seed_install(sc)
+                env, installer = self._upgrade(sc)
+                folder = {"share": sc.share.parent,
+                          "runtime": sc.home / ".local/state/swarm-code/run",
+                          "data": sc.home / ".local/share/swarm-code"}[lease]
+                folder.mkdir(parents=True, exist_ok=True)
+                fd = os.open(folder, os.O_RDONLY)
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    for args in ([], ["--uninstall", "--yes"]):
+                        code, out, err = sc.run(args, env, installer=installer)
+                        self.assertNotEqual(code, 0, out + err)
+                        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+                finally:
+                    os.close(fd)
+                code, out, err = sc.run([], env, installer=installer)
+                self.assertEqual(code, 0, out + err)
+
+    def test_lock_survives_into_the_publication_and_is_released_on_exit(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        env, installer = self._upgrade(sc, '''
+if [ "$last" = "$NCODE_PREFIX/bin/swarmcode" ]; then
+  echo publishing >&2
+  read -r unused
+fi''')
+        with subprocess.Popen(["/bin/sh", str(installer)], env=sc.env(**env),
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              start_new_session=True) as proc:
+            fd = os.open(sc.share.parent, os.O_RDONLY)
+            try:
+                self.assertTrue(select.select([proc.stderr], [], [], 15)[0])
+                self.assertEqual(proc.stderr.readline(), b"publishing\n")
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                out, err = proc.communicate(b"done\n", timeout=15)
+                self.assertEqual(proc.returncode, 0, out + err)
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(fd)
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.communicate(timeout=10)
+
+    def test_legacy_lock_is_named_and_preserved_for_recovery(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        lock = sc.share.parent / ".ncode-install.lock"
+        lock.mkdir()
+        env, installer = self._upgrade(sc)
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertNotEqual(code, 0, out + err)
+        self.assertIn(str(lock), err)
+        self.assertIn("recovery", err)
+        self.assertTrue(lock.is_dir())
+        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+
+    def test_a_service_starting_during_the_download_blocks_publication(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        env, installer = self._upgrade(sc)
+        (sc.home / "starting").touch()
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+        self.assertEqual((sc.bin / "ncode").read_text(), "#!/bin/sh\n")
+
+    def test_a_new_service_owner_after_the_probe_preserves_the_working_release(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        env, installer = self._upgrade(sc, '''
+if [ "$last" = "$NCODE_PREFIX/bin/swarmcode" ]; then
+  mkdir -p "$HOME/.local/state/swarm-code/run"
+  printf new-owner > "$HOME/.local/state/swarm-code/run/daemon.json"
+fi''')
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+        self.assertEqual((sc.home / ".local/state/swarm-code/run/daemon.json").read_text(), "new-owner")
+
+    def test_an_edit_during_preflight_is_not_replaced(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        env, installer = self._upgrade(sc, '''
+if [ "$last" = "$NCODE_PREFIX/bin/ncode" ]; then
+  printf edited > "$NCODE_PREFIX/bin/swarmcode"
+fi''')
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual((sc.bin / "swarmcode").read_text(), "edited")
+        self.assertEqual((sc.bin / "ncode").read_text(), "#!/bin/sh\n")
+        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+
+    def test_a_killed_installer_does_not_permanently_lock_the_prefix(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        env, installer = self._upgrade(sc, '''
+case "$last" in
+  */ncode.new) echo locked >&2; read -r unused; exit 1 ;;
+esac''')
+        with subprocess.Popen(["/bin/sh", str(installer)], env=sc.env(**env),
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              start_new_session=True) as proc:
+            try:
+                self.assertTrue(select.select([proc.stderr], [], [], 15)[0])
+                self.assertEqual(proc.stderr.readline(), b"locked\n")
+            finally:
+                proc.kill()
+                proc.communicate(timeout=10)
+            self.assertLess(proc.returncode, 0)
+        (sc.root / "fakebin" / "mv").unlink()
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
+
+    def test_a_newly_created_launcher_is_not_overwritten(self):
+        sc = Scratch(self)
+        env, installer = self._upgrade(sc, '''
+if [ "$last" = "$NCODE_PREFIX/bin/ncode" ]; then
+  printf other > "$NCODE_PREFIX/bin/swarmcode"
+fi''')
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual((sc.bin / "swarmcode").read_text(), "other")
+        self.assertFalse((sc.bin / "ncode").exists())
+        self.assertFalse(sc.share.exists())
+
+    def test_recreated_destination_cannot_swallow_the_candidate_or_destroy_the_backup(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        env, installer = self._upgrade(sc, '''
+case "$last" in
+  */ncode.old)
+    /bin/mv "$@"
+    mkdir "$NCODE_PREFIX/share/ncode"
+    printf other > "$NCODE_PREFIX/share/ncode/other"
+    exit 0 ;;
+esac''')
+        code, out, err = sc.run([], env, installer=installer)
+        self.assertNotEqual(code, 0, out + err)
+        self.assertNotIn("Installed ncode", out)
+        self.assertEqual([p.name for p in sc.share.iterdir()], ["other"])
+        saved, = sc.share.parent.glob(".ncode-install.*/ncode.old/MARKER")
+        self.assertEqual(saved.read_text(), "seeded\n")
+        self.assertIn("incomplete restoration", err)
+
+    def test_in_place_launcher_edit_survives_failed_alias_publication(self):
+        for existing in (True, False):
+            with self.subTest(existing=existing):
+                sc = Scratch(self)
+                if existing:
+                    _seed_install(sc)
+                env, installer = self._upgrade(sc, '''
+if [ "$last" = "$NCODE_PREFIX/bin/swarmcode" ]; then
+  printf edited > "$NCODE_PREFIX/bin/ncode"
+  exit 1
+fi''')
+                code, out, err = sc.run([], env, installer=installer)
+                self.assertNotEqual(code, 0, out + err)
+                self.assertEqual((sc.bin / "ncode").read_text(), "edited")
+                self.assertIn("incomplete restoration", err)
+                if existing:
+                    saved, = sc.bin.glob(".ncode-install.*/ncode.old")
+                    self.assertEqual(saved.read_text(), "#!/bin/sh\n")
 
     def test_linux_x86_64_and_arm64_fetch_and_install_their_own_tarball(self):
         for machine, target, other in (("x86_64", "linux-x86_64", "linux-arm64"),
