@@ -148,6 +148,7 @@ class SyntaxAndPlaceholder(unittest.TestCase):
     def test_default_version_and_stamped_checksum_are_in_the_script(self):
         text = INSTALL.read_text()
         self.assertIn('VERSION="${NCODE_VERSION:-1.0.0}"', text)
+        self.assertIn('LINUX_VERSION="${NCODE_VERSION:-1.1.0}"', text)
         self.assertNotIn(PLACEHOLDER, text)
         # exactly one plain SHA256= assignment, the darwin pin (the shell would use the last one)
         stamped = re.findall(r'(?m)^\s*SHA256="([^"]*)"$', text)
@@ -446,7 +447,7 @@ class Targets(unittest.TestCase):
 
     def _linux(self, sc, machine, libc):
         """The NCODE_TEST_* hooks stand in for uname, getconf and the pin."""
-        tgz, sha = make_tarball(sc.dl)
+        tgz, sha = make_tarball(sc.dl, version="1.1.0")
         env = self._env(sc, tgz)
         env.update(NCODE_TEST_SHA256=sha, NCODE_TEST_UNAME_S="Linux",
                    NCODE_TEST_UNAME_M=machine, NCODE_TEST_LIBC=libc)
@@ -460,18 +461,92 @@ class Targets(unittest.TestCase):
                    NCODE_TEST_LIBC="glibc 2.35")
         return sc.run([], env, installer=self._installer(sc, pins))
 
+    def test_installer_never_reuses_or_cleans_up_someone_elses_staging_paths(self):
+        for valid in (False, True):
+            with self.subTest(valid=valid):
+                sc = Scratch(self)
+                _seed_install(sc)
+                for suffix in (".old", ".new"):
+                    other = sc.share.with_suffix(suffix)
+                    other.mkdir()
+                    (other / "KEEP").write_text("unrelated")
+                target = sc.root / "untouched"
+                target.write_text("unrelated")
+                (sc.bin / "ncode.new").symlink_to(target)
+                (sc.bin / "swarmcode.new").write_text("unrelated")
+                tgz, digest = make_tarball(sc.dl, version="1.1.0")
+                code, out, err = self._pinned_linux(
+                    sc, "x86_64", tgz, {"linux-x86_64": digest if valid else "0" * 64})
+                self.assertEqual(code, 0 if valid else 1, out + err)
+                self.assertEqual(target.read_text(), "unrelated")
+                self.assertTrue((sc.bin / "ncode.new").is_symlink())
+                self.assertEqual((sc.bin / "swarmcode.new").read_text(), "unrelated")
+                for suffix in (".old", ".new"):
+                    self.assertEqual((sc.share.with_suffix(suffix) / "KEEP").read_text(), "unrelated")
+                self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n" if valid else "seeded\n")
+                self.assertEqual(sorted(sc.share.parent.iterdir()), sorted([
+                    sc.share, sc.share.with_suffix(".new"), sc.share.with_suffix(".old")]))
+                self.assertEqual(sorted(p.name for p in sc.bin.iterdir()),
+                                 ["ncode", "ncode.new", "swarmcode", "swarmcode.new"])
+                self.assertEqual(list(sc.tmp.iterdir()), [])
+
+    def test_failed_alias_publish_preserves_the_previous_installation(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        tgz, digest = make_tarball(sc.dl, version="1.1.0")
+        env = self._env(sc, tgz, uname=("Linux", "x86_64"), libc="glibc 2.35")
+        wrapper = sc.root / "fakebin" / "mv"
+        wrapper.write_text('#!/bin/sh\nfor arg; do last="$arg"; done\n'
+                           'if [ "$last" = "$NCODE_PREFIX/bin/swarmcode" ]; then exit 1; fi\n'
+                           'exec /bin/mv "$@"\n')
+        wrapper.chmod(0o755)
+        code, out, err = sc.run([], env, installer=self._installer(sc, {"linux-x86_64": digest}))
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+        for name in ("ncode", "swarmcode"):
+            self.assertEqual((sc.bin / name).read_text(), "#!/bin/sh\n")
+        self.assertEqual(list(sc.share.parent.iterdir()), [sc.share])
+        self.assertEqual(sorted(p.name for p in sc.bin.iterdir()), ["ncode", "swarmcode"])
+        self.assertEqual(list(sc.tmp.iterdir()), [])
+
+    def test_concurrent_launcher_replacement_keeps_recovery_copy_on_publish_failure(self):
+        sc = Scratch(self)
+        _seed_install(sc)
+        original = (sc.bin / "ncode").stat().st_ino
+        tgz, digest = make_tarball(sc.dl, version="1.1.0")
+        env = self._env(sc, tgz, uname=("Linux", "x86_64"), libc="glibc 2.35")
+        wrapper = sc.root / "fakebin" / "mv"
+        wrapper.write_text('''#!/bin/sh
+for arg; do last="$arg"; done
+if [ "$last" = "$NCODE_PREFIX/bin/swarmcode" ]; then
+  printf other > "$NCODE_PREFIX/bin/other"
+  /bin/mv "$NCODE_PREFIX/bin/other" "$NCODE_PREFIX/bin/ncode"
+  exit 1
+fi
+exec /bin/mv "$@"
+''')
+        wrapper.chmod(0o755)
+        code, out, err = sc.run([], env, installer=self._installer(sc, {"linux-x86_64": digest}))
+        self.assertNotEqual(code, 0, out + err)
+        self.assertEqual((sc.bin / "ncode").read_text(), "other")
+        self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
+        self.assertIn("incomplete restoration", err)
+        saved, = sc.bin.glob(".ncode-install.*/ncode.old")
+        self.assertEqual(saved.stat().st_ino, original)
+        self.assertEqual(saved.read_text(), "#!/bin/sh\n")
+
     def test_linux_x86_64_and_arm64_fetch_and_install_their_own_tarball(self):
         for machine, target, other in (("x86_64", "linux-x86_64", "linux-arm64"),
                                        ("amd64", "linux-x86_64", "linux-arm64"),
                                        ("aarch64", "linux-arm64", "linux-x86_64"),
                                        ("arm64", "linux-arm64", "linux-x86_64")):
             sc = Scratch(self)
-            tgz, sha = make_tarball(sc.dl)
+            tgz, sha = make_tarball(sc.dl, version="1.1.0")
             code, out, err = self._pinned_linux(sc, machine, tgz, {target: sha, other: "0" * 64})
             self.assertEqual(code, 0, out + err)
-            self.assertIn("Downloading ncode 1.0.0 (%s)" % target, out)
+            self.assertIn("Downloading ncode 1.1.0 (%s)" % target, out)
             self.assertEqual(self.curl_log.read_text().splitlines()[-1],
-                             "https://code.llmotions.com/downloads/ncode-1.0.0-%s.tar.gz" % target)
+                             "https://code.llmotions.com/downloads/ncode-1.1.0-%s.tar.gz" % target)
             self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
             self.assertTrue((sc.bin / "ncode").exists())
             self.assertIn('  export PATH="%s:$PATH"' % sc.bin, out)
@@ -484,11 +559,11 @@ class Targets(unittest.TestCase):
                                        ("aarch64", "linux-arm64", "linux-x86_64")):
             sc = Scratch(self)
             _seed_install(sc)
-            tgz, sha = make_tarball(sc.dl)
+            tgz, sha = make_tarball(sc.dl, version="1.1.0")
             # the other target's pin holds this tarball's hash: taking it would install
             code, _out, err = self._pinned_linux(sc, machine, tgz, {target: "0" * 64, other: sha})
             self.assertEqual(code, 1)
-            self.assertIn("ncode: checksum mismatch for ncode-1.0.0-%s.tar.gz (expected %s, got %s). "
+            self.assertIn("ncode: checksum mismatch for ncode-1.1.0-%s.tar.gz (expected %s, got %s). "
                           "Nothing was installed." % (target, "0" * 64, sha), err)
             self.assertEqual((sc.share / "MARKER").read_text(), "seeded\n")
             self.assertEqual(sc.leftovers(), [])
@@ -507,17 +582,17 @@ class Targets(unittest.TestCase):
             self.assertFalse(self.curl_log.exists())
 
     def test_shipped_linux_installer_uses_the_published_pin_for_each_cpu(self):
-        # Run 50248381941: the shipped installer, not a copy with fixture checksums.
+        # Run 50440925927: the shipped installer, not a copy with fixture checksums.
         for machine, arch, digest in (
-            ("x86_64", "x86_64", "964be4c8c9cbac5c8eaef7aa19af832bd5c5d29d3c44cb1e1d49a1db2ccc5fb4"),
-            ("aarch64", "arm64", "daee5180e65d16955fc1223bc785e367d1cbf7437100a746d5df364ed17b9544"),
+            ("x86_64", "x86_64", "6b51f7751f237463f5972c6630788528ca96dd5afdbe236841e745d589a41996"),
+            ("aarch64", "arm64", "ac44ac8ca9009626e2f74907c816ded32aab150e50b0540c4ec583ec2a18f889"),
         ):
             with self.subTest(arch=arch):
                 sc = Scratch(self)
-                tgz, actual = make_tarball(sc.dl)
+                tgz, actual = make_tarball(sc.dl, version="1.1.0")
                 env = self._env(sc, tgz, uname=("Linux", machine), libc="glibc 2.35")
                 code, _, err = sc.run([], env)
-                name = "ncode-1.0.0-linux-%s.tar.gz" % arch
+                name = "ncode-1.1.0-linux-%s.tar.gz" % arch
                 self.assertEqual(code, 1)
                 self.assertIn("checksum mismatch for %s (expected %s, got %s)" % (name, digest, actual), err)
                 self.assertEqual(self.curl_log.read_text().splitlines()[-1],
@@ -527,17 +602,17 @@ class Targets(unittest.TestCase):
 
     def test_without_the_hooks_the_real_uname_and_getconf_decide(self):
         sc = Scratch(self)
-        tgz, sha = make_tarball(sc.dl)
+        tgz, sha = make_tarball(sc.dl, version="1.1.0")
         env = self._env(sc, tgz, uname=("Linux", "aarch64"), libc="glibc 2.35")
         installer = self._installer(sc, {"linux-arm64": sha, "linux-x86_64": "0" * 64})
         code, out, err = sc.run([], env, installer=installer)
         self.assertEqual(code, 0, out + err)
         self.assertEqual(self.curl_log.read_text().splitlines()[-1],
-                         "https://code.llmotions.com/downloads/ncode-1.0.0-linux-arm64.tar.gz")
+                         "https://code.llmotions.com/downloads/ncode-1.1.0-linux-arm64.tar.gz")
         self.assertEqual((sc.share / "MARKER").read_text(), "fresh\n")
 
         sc = Scratch(self)
-        tgz, sha = make_tarball(sc.dl)
+        tgz, sha = make_tarball(sc.dl, version="1.1.0")
         env = self._env(sc, tgz, uname=("Linux", "aarch64"), libc="")
         installer = self._installer(sc, {"linux-arm64": sha, "linux-x86_64": "0" * 64})
         code, _out, err = sc.run([], env, installer=installer)

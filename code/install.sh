@@ -11,7 +11,7 @@
 #                        the ncode command, the swarmcode alias and an old share/swarmcode
 #   --yes                with --uninstall: do not ask (needed when there is no terminal)
 #   NCODE_PREFIX=/path   install under /path/share/ncode and /path/bin
-#   NCODE_VERSION        install another pinned version (the checksum below is for 1.0.0)
+#   NCODE_VERSION        override the archive version; the platform checksum still applies
 #   NCODE_TARBALL_URL    download the tarball from another URL (a mirror, or file:// for testing);
 #                        the pinned checksum is still enforced
 #   NCODE_TEST_SHA256    test suites only: replaces the pinned checksum
@@ -139,12 +139,56 @@ sha256_of() {
   fi
 }
 
+finish_install() {
+  result=$?
+  trap - EXIT
+  trap '' HUP INT TERM
+  set +e
+  # The last rename commits the release. File presence survives a signal between commands.
+  if [ "$publishing" = 1 ] && [ -d "$stage/ncode.new" ]; then
+    restored=1
+    if [ -d "$stage/ncode.old" ]; then
+      if [ -e "$share" ] || [ -L "$share" ] || ! mv -- "$stage/ncode.old" "$share"; then
+        restored=0
+      fi
+    fi
+    for cmd in swarmcode ncode; do
+      [ ! -e "$wrappers/$cmd.new" ] || continue
+      if [ -L "$bin/$cmd" ]; then
+        restored=0
+      elif [ "$bin/$cmd" -ef "$wrappers/$cmd.installed" ]; then
+        if [ -f "$wrappers/$cmd.old" ]; then
+          mv -f -- "$wrappers/$cmd.old" "$bin/$cmd" || restored=0
+        else
+          rm -f -- "$bin/$cmd" || restored=0
+        fi
+      else
+        # An unexpected replacement is not ours to move or delete.
+        restored=0
+      fi
+    done
+    if [ "$restored" = 0 ]; then
+      echo "ncode: incomplete restoration. Keep $stage and $wrappers for recovery." >&2
+      stage= wrappers= lock=
+    elif [ -d "$share" ]; then
+      echo "ncode: the previous release was restored." >&2
+    fi
+    [ "$result" != 0 ] || result=1
+  fi
+  [ -z "$wrappers" ] || rm -rf -- "$wrappers"
+  [ -z "$stage" ] || rm -rf -- "$stage"
+  [ -z "$lock" ] || rmdir -- "$lock"
+  rm -rf -- "$tmp"
+  exit "$result"
+}
+
 main() {
   VERSION="${NCODE_VERSION:-1.0.0}"
-  # The next line holds the SHA-256 of the 1.0.0 tarball, stamped by the release build.
+  LINUX_VERSION="${NCODE_VERSION:-1.1.0}"
+  # The next line holds the SHA-256 of the 1.0.0 Darwin tarball, stamped by the release build.
   SHA256="7ab64be74929f1a1277eaa881c9b6b38bade7ca662597d2868aec92a843377cb"
-  SHA256_LINUX_X86_64="964be4c8c9cbac5c8eaef7aa19af832bd5c5d29d3c44cb1e1d49a1db2ccc5fb4"
-  SHA256_LINUX_ARM64="daee5180e65d16955fc1223bc785e367d1cbf7437100a746d5df364ed17b9544"
+  SHA256_LINUX_X86_64="6b51f7751f237463f5972c6630788528ca96dd5afdbe236841e745d589a41996"
+  SHA256_LINUX_ARM64="ac44ac8ca9009626e2f74907c816ded32aab150e50b0540c4ec583ec2a18f889"
   prefix="${NCODE_PREFIX:-${SWARMCODE_PREFIX:-$HOME/.local}}"
   share="$prefix/share/ncode"
   bin="$prefix/bin"
@@ -178,8 +222,8 @@ main() {
   target="$(release_target)" || return 1
   case "$target" in
     darwin-arm64) pinned="$SHA256" ;;
-    linux-x86_64) pinned="$SHA256_LINUX_X86_64" ;;
-    linux-arm64) pinned="$SHA256_LINUX_ARM64" ;;
+    linux-x86_64) VERSION="$LINUX_VERSION"; pinned="$SHA256_LINUX_X86_64" ;;
+    linux-arm64) VERSION="$LINUX_VERSION"; pinned="$SHA256_LINUX_ARM64" ;;
   esac
   if [ -n "${NCODE_TEST_SHA256:-}" ]; then
     pinned="$NCODE_TEST_SHA256"
@@ -211,9 +255,10 @@ main() {
       ;;
   esac
 
+  stage= wrappers= lock= publishing=0
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/ncode-install.XXXXXX")"
-  # A signal runs the clean-up once through the EXIT trap; "exit" keeps the script from going on.
-  trap 'rm -rf -- "$tmp" "$share.new"; rm -f -- "$bin/ncode.new" "$bin/swarmcode.new"' EXIT
+  trap finish_install EXIT
+  trap 'exit 129' HUP
   trap 'exit 130' INT
   trap 'exit 143' TERM
   echo "Downloading ncode $VERSION ($target)"
@@ -229,33 +274,47 @@ main() {
   tar -xzf "$tmp/$name" -C "$tmp"
   [ -x "$tmp/ncode-$VERSION/bin/ncode" ] || { echo "ncode: the archive has no bin/ncode" >&2; return 1; }
 
-  # Replace the release atomically: the new tree is complete next to the old one before any
-  # rename, and a failed rename puts the old release back.
   mkdir -p -- "$prefix/share" "$bin"
-  rm -rf -- "$share.new" "$share.old"
-  mv -- "$tmp/ncode-$VERSION" "$share.new"
-  chmod 0600 "$share.new/releases/COOKIE"
-  if [ -e "$share" ]; then
-    mv -- "$share" "$share.old" || { echo "ncode: could not move the old release aside. Nothing was changed." >&2; return 1; }
-  fi
-  if ! mv -- "$share.new" "$share"; then
-    if [ -e "$share.old" ]; then
-      mv -- "$share.old" "$share" || true
-    fi
-    echo "ncode: could not put the new release in place; the previous release was restored." >&2
+  if ! mkdir -- "$prefix/share/.ncode-install.lock"; then
+    echo "ncode: cannot acquire the installation lock. Check for another installer." >&2
     return 1
   fi
-  rm -rf -- "$share.old"
-  # A copy that carries a quarantine mark (a browser download, a mirror) would stop at Gatekeeper.
+  lock="$prefix/share/.ncode-install.lock"
+  if [ -L "$share" ] || { [ -e "$share" ] && [ ! -d "$share" ]; }; then
+    echo "ncode: not a plain release directory: $share" >&2
+    return 1
+  fi
+  stage="$(mktemp -d "$prefix/share/.ncode-install.XXXXXX")"
+  wrappers="$(mktemp -d "$bin/.ncode-install.XXXXXX")"
+  mv -- "$tmp/ncode-$VERSION" "$stage/ncode.new"
+  chmod 0600 "$stage/ncode.new/releases/COOKIE"
   if [ "${target%%-*}" = darwin ]; then
-    xattr -dr com.apple.quarantine "$share" 2>/dev/null || true
+    xattr -dr com.apple.quarantine "$stage/ncode.new" 2>/dev/null || true
   fi
 
-  printf '#!/bin/sh\nexec "%s/bin/ncode" "$@"\n' "$share" > "$bin/ncode.new"
-  printf '#!/bin/sh\nexec "%s/bin/swarmcode" "$@"\n' "$share" > "$bin/swarmcode.new"
-  chmod 0755 "$bin/ncode.new" "$bin/swarmcode.new"
-  mv -f -- "$bin/ncode.new" "$bin/ncode"
-  mv -f -- "$bin/swarmcode.new" "$bin/swarmcode"
+  # Keep an inode reference to each new shim: rollback must never remove a replacement.
+  for cmd in ncode swarmcode; do
+    if [ -L "$bin/$cmd" ] || { [ -e "$bin/$cmd" ] && [ ! -f "$bin/$cmd" ]; }; then
+      echo "ncode: not a plain launcher: $bin/$cmd" >&2
+      return 1
+    fi
+    if [ -f "$bin/$cmd" ]; then
+      ln -- "$bin/$cmd" "$wrappers/$cmd.old"
+    fi
+    printf '#!/bin/sh\nexec "%s/bin/%s" "$@"\n' "$share" "$cmd" > "$wrappers/$cmd.new"
+    chmod 0755 "$wrappers/$cmd.new"
+    ln -- "$wrappers/$cmd.new" "$wrappers/$cmd.installed"
+  done
+
+  publishing=1
+  for cmd in ncode swarmcode; do
+    mv -f -- "$wrappers/$cmd.new" "$bin/$cmd"
+  done
+  if [ -d "$share" ]; then
+    mv -- "$share" "$stage/ncode.old"
+  fi
+  mv -- "$stage/ncode.new" "$share"
+  publishing=0
 
   echo "Installed ncode $VERSION: $bin/ncode -> $share"
   installed="$("$bin/ncode" --version 2>/dev/null | head -n 1)" || installed=""
